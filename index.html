@@ -262,6 +262,8 @@ details.acc .acc-corpo{padding:0 0 14px}
 .boas h2{margin:10px 0 6px;font-size:24px;font-weight:800}
 .boas .logo{width:64px;height:64px;border-radius:20px;background:var(--hero);color:var(--hero-ac);display:inline-flex;align-items:center;justify-content:center}
 details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd,#E6E9EE);font-size:14px;line-height:1.35;cursor:pointer}
+.opt:last-of-type{border-bottom:0} .opt input{margin-top:2px;width:18px;height:18px;flex:none;accent-color:var(--neg-tx)} .opt small{display:block;color:var(--tx2);font-size:12.5px}
 .dica{font-size:12.5px;color:var(--tx2);margin:10px 0 0;line-height:1.4}
 code{background:var(--pri2);padding:1px 5px;border-radius:5px;font-size:12.5px}
 </style>
@@ -393,6 +395,18 @@ function aplicarOp(d, op) {
       d.movimentos = d.movimentos.filter(m => m.fechamento !== op.ciclo); break;
     }
     case 'config.set': setPath(d.config, op.path, op.v); break;
+    case 'ciclo.limpar': {
+      const L = new Set(op.lancs || []), M = new Set(op.movs || []);
+      d.lancamentos = d.lancamentos.filter(x => !L.has(x.id));
+      d.movimentos = d.movimentos.filter(x => !M.has(x.id));
+      if (op.plano) delete d.orcamentos[op.ciclo];
+      break;
+    }
+    case 'reset.tudo': {
+      if (op.manterConfig) { d.orcamentos = {}; d.lancamentos = []; d.movimentos = []; break; }
+      const nd = dadosVazios(); if (d.config.pessoas.length) nd.config.pessoas = d.config.pessoas.slice();
+      d = nd; break;
+    }
   }
   return d;
 }
@@ -598,6 +612,8 @@ function mensagem(ops) {
     case 'ciclo.fechar': m = `fecha o ciclo ${nomeCiclo(op.ciclo)}`; break;
     case 'ciclo.reabrir': m = `reabre o ciclo ${nomeCiclo(op.ciclo)}`; break;
     case 'config.set': m = 'altera configurações'; break;
+    case 'ciclo.limpar': m = `apaga os dados de ${nomeCiclo(op.ciclo)}`; break;
+    case 'reset.tudo': m = op.manterConfig ? 'apaga toda a movimentação (mantém a configuração)' : 'apaga tudo e começa do zero'; break;
     default: m = `planejamento de ${nomeCiclo(op.ciclo)}`;
   }
   return `${quem}: ${m}${ops.length > 1 ? ` (+${ops.length - 1} alteraç${ops.length > 2 ? 'ões' : 'ão'})` : ''}`;
@@ -1270,10 +1286,14 @@ function vAjustes() {
       <button class="btn" data-act="geral-salvar">Salvar</button></details>`;
     h += ['categorias', 'fixas', 'rendas', 'fundos', 'formas'].map(vEditor).join('');
     h += `<section class="card"><h3>Exportar</h3><button class="btn sec" data-act="csv">Baixar lançamentos (CSV para Excel)</button><button class="btn sec" data-act="backup">Baixar cópia completa (JSON)</button></section>`;
+    h += `<section class="card"><h3>Apagar dados</h3>
+      <button class="btn perigo" data-act="apagar-mes">Apagar os dados de um mês</button>
+      <button class="btn perigo" data-act="apagar-tudo">Apagar tudo e começar do zero</button>
+      <p class="dica">Vale para os dois aparelhos. O GitHub guarda o histórico do arquivo, então dá para recuperar se apagar sem querer.</p></section>`;
   }
   if (demo) h += `<section class="card"><h3>Modo demonstração</h3><p class="sub">Os dados são fictícios e ficam só neste aparelho.</p><button class="btn" data-act="sair-demo">Sair da demonstração e conectar ao GitHub</button><button class="btn sec" data-act="reset-demo">Recomeçar a demonstração</button></section>`;
   else h += cardConexao() + `<section class="card"><button class="btn perigo" data-act="desconectar">Desconectar este aparelho</button><p class="dica">Remove o token deste aparelho. Os dados continuam no GitHub.</p></section>`;
-  h += `<p class="dica" style="text-align:center">Finanças da Casa · versão 2.1</p>`;
+  h += `<p class="dica" style="text-align:center">Finanças da Casa · versão 2.2</p>`;
   return h;
 }
 
@@ -1284,6 +1304,63 @@ function abrirSheet(titulo, corpo, montar) {
   w.hidden = false; document.body.style.overflow = 'hidden';
   w.onclick = e => { if (e.target === w || e.target.closest('[data-fechar]')) fecharSheet(); };
   if (montar) montar(w.querySelector('.sheet'));
+}
+function ciclosComDados() {
+  const d = D(), set = new Set([S.ciclo || cicloDaData(hojeISO())]);
+  d.lancamentos.forEach(l => set.add(l.ciclo || cicloDaData(l.data)));
+  d.movimentos.forEach(m => m.ciclo && set.add(m.ciclo));
+  Object.keys(d.orcamentos).forEach(k => set.add(k));
+  return [...set].filter(Boolean).sort().reverse();
+}
+function abrirApagarMes() {
+  const ops = ciclosComDados().map(ym => `<option value="${ym}" ${ym === S.ciclo ? 'selected' : ''}>${nomeCiclo(ym)}</option>`).join('');
+  abrirSheet('Apagar os dados de um mês', `
+    <div class="campo"><label>Mês (ciclo)</label><select id="am-ciclo">${ops}</select></div>
+    <label class="opt"><input type="checkbox" id="am-lanc" checked><span><b>Gastos lançados</b> <small id="am-lanc-n"></small></span></label>
+    <label class="opt"><input type="checkbox" id="am-mov" checked><span><b>Movimentações das metas</b> <small id="am-mov-n"></small></span></label>
+    <label class="opt"><input type="checkbox" id="am-plano"><span><b>Ajustes do planejamento deste mês</b><small>Os limites, contas e aportes voltam ao padrão. Se o mês estava fechado, ele é reaberto.</small></span></label>
+    <p class="dica">Rendas, contas fixas, categorias, cartões e os outros meses não mudam.</p>
+    <button class="btn perigo" id="am-ok">Apagar</button>`, sh => {
+    const q = x => sh.querySelector(x);
+    const alvo = () => {
+      const ym = q('#am-ciclo').value, d = D();
+      const lancs = d.lancamentos.filter(l => (l.ciclo || cicloDaData(l.data)) === ym);
+      const movs = d.movimentos.filter(m => m.ciclo === ym);
+      return { ym, lancs, movs, temPlano: !!d.orcamentos[ym] };
+    };
+    const atual = () => {
+      const a = alvo(), parc = a.lancs.filter(l => (l.parcelas || 1) > 1).length;
+      q('#am-lanc-n').textContent = a.lancs.length ? `${a.lancs.length} lançamento${a.lancs.length > 1 ? 's' : ''}, ${fmt(soma(a.lancs.map(l => l.valor)))}${parc ? ` · ${parc} parcelado${parc > 1 ? 's' : ''} (some${parc > 1 ? 'm' : ''} também dos meses seguintes)` : ''}` : 'nenhum lançamento';
+      q('#am-mov-n').textContent = a.movs.length ? `${a.movs.length} movimentaç${a.movs.length > 1 ? 'ões' : 'ão'}` : 'nenhuma movimentação';
+      q('#am-plano').disabled = !a.temPlano; if (!a.temPlano) q('#am-plano').checked = false;
+    };
+    q('#am-ciclo').onchange = atual; atual();
+    q('#am-ok').onclick = () => {
+      const a = alvo(), L = q('#am-lanc').checked, M = q('#am-mov').checked, Pl = q('#am-plano').checked;
+      if (!L && !M && !Pl) return toast('Marque o que quer apagar.');
+      const partes = [L && 'os gastos lançados', M && 'as movimentações das metas', Pl && 'os ajustes do planejamento'].filter(Boolean);
+      if (!confirm(`Apagar ${partes.join(', ')} de ${nomeCiclo(a.ym)}?`)) return;
+      Sync.enfileirar({ t: 'ciclo.limpar', ciclo: a.ym, lancs: L ? a.lancs.map(l => l.id) : [], movs: M ? a.movs.map(m => m.id) : [], plano: Pl });
+      fecharSheet(); toast(`Dados de ${nomeCiclo(a.ym)} apagados.`);
+    };
+  });
+}
+function abrirApagarTudo() {
+  abrirSheet('Apagar tudo e começar do zero', `
+    <label class="opt"><input type="radio" name="at-modo" value="mov" checked><span><b>Apagar só a movimentação</b><small>Some com todos os gastos, metas e planejamentos dos meses. Rendas, contas fixas, categorias, cartões e parcelas antigas ficam.</small></span></label>
+    <label class="opt"><input type="radio" name="at-modo" value="tudo"><span><b>Apagar absolutamente tudo</b><small>Inclusive a configuração. Só os nomes das pessoas ficam. Vocês terão que cadastrar rendas, contas e categorias de novo.</small></span></label>
+    <button class="btn sec" data-act="backup">Baixar uma cópia antes (recomendado)</button>
+    <div class="campo"><label>Para confirmar, digite APAGAR</label><input type="text" id="at-conf" autocomplete="off" autocapitalize="characters"></div>
+    <button class="btn perigo" id="at-ok" disabled>Apagar</button>`, sh => {
+    const q = x => sh.querySelector(x);
+    q('#at-conf').oninput = () => q('#at-ok').disabled = q('#at-conf').value.trim().toUpperCase() !== 'APAGAR';
+    q('#at-ok').onclick = () => {
+      const manter = sh.querySelector('input[name="at-modo"]:checked').value === 'mov';
+      Sync.enfileirar({ t: 'reset.tudo', manterConfig: manter });
+      fecharSheet(); S.ciclo = cicloDaData(hojeISO()); S.view = 'inicio'; render();
+      toast(manter ? 'Movimentação apagada. A configuração foi mantida.' : 'Tudo apagado. Comecem pelo Ajustes.');
+    };
+  });
 }
 function fecharSheet() { const w = $('#sheet'); w.hidden = true; w.innerHTML = ''; document.body.style.overflow = ''; if (S.renderPendente) render({ bg: true }); }
 
@@ -1530,6 +1607,8 @@ const ACT = {
       D().lancamentos.slice().sort((a, b) => a.data.localeCompare(b.data)).map(l => [l.data.split('-').reverse().join('/'), nomeCiclo(l.ciclo || cicloDaData(l.data)), l.descricao || '', nomeCat(l.categoria), nomeForma(l.forma), l.pessoa || '', inputValor(l.valor), l.parcelas || 1]));
     baixar('lancamentos.csv', '﻿' + linhas.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
   },
+  'apagar-mes': () => abrirApagarMes(),
+  'apagar-tudo': () => abrirApagarTudo(),
   backup: () => baixar(`financas-${hojeISO()}.json`, JSON.stringify(D(), null, 1), 'application/json')
 };
 document.addEventListener('click', e => {
