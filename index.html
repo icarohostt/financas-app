@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B1118" media="(prefers-color-scheme: dark)">
+<script>try{var t=JSON.parse(localStorage.getItem("fin.tema"));if(t==="claro"||t==="escuro")document.documentElement.dataset.tema=t}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -24,8 +25,12 @@
   --barra:#5DBF9C; --ok:#0B7A5C; --alerta:#D98A1C; --alerta-tx:#7A4200; --alertabg:#FFF4E2; --neg:#C2410C; --neg-tx:#8F2A12; --negbg:#FDECE7;
   --sombra:0 1px 2px rgba(15,26,42,.05);
 }
+:root{color-scheme:light}
+:root[data-tema="escuro"]{color-scheme:dark;--bg:#0B1118; --card:#151E28; --tx:#E8EDF2; --tx2:#9AA6B4; --tx3:#C3CCD6; --linha:#222D39; --borda:#2A3644; --tile:#1F2A36;
+    --pri:#3DD6A3; --barra:#2FAF86; --pri-tx:#06251B; --pri-esc:#5EE0B0; --pri2:#123A30; --hero:#1B2734;
+    --alerta-tx:#F5C27A; --alertabg:#3A2A10; --neg:#F07A52; --neg-tx:#F4A58C; --negbg:#3A1A12; --sombra:none}
 @media (prefers-color-scheme:dark){
-  :root{--bg:#0B1118; --card:#151E28; --tx:#E8EDF2; --tx2:#9AA6B4; --tx3:#C3CCD6; --linha:#222D39; --borda:#2A3644; --tile:#1F2A36;
+  :root:not([data-tema="claro"]){color-scheme:dark;--bg:#0B1118; --card:#151E28; --tx:#E8EDF2; --tx2:#9AA6B4; --tx3:#C3CCD6; --linha:#222D39; --borda:#2A3644; --tile:#1F2A36;
     --pri:#3DD6A3; --barra:#2FAF86; --pri-tx:#06251B; --pri-esc:#5EE0B0; --pri2:#123A30; --hero:#1B2734;
     --alerta-tx:#F5C27A; --alertabg:#3A2A10; --neg:#F07A52; --neg-tx:#F4A58C; --negbg:#3A1A12; --sombra:none}
 }
@@ -268,7 +273,8 @@ details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
 code{background:var(--pri2);padding:1px 5px;border-radius:5px;font-size:12.5px}
 
 /* 2.3 */
-.ola{min-width:0;flex:1} .ola b{font-size:15px;font-weight:700;letter-spacing:-.2px;line-height:1.25;display:block}
+.ola{min-width:0;flex:1} .ola b{font-size:15px;font-weight:700;letter-spacing:-.2px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:440px){.sync.ok .st{display:none} .sync.ok{padding:12px}}
 .metas-topo .btn{flex:none;white-space:nowrap}
 .opt-card.on .tag.ok{background:var(--card)}
 .kv2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px} .kv2 b{white-space:nowrap}
@@ -831,6 +837,7 @@ const IC = {
   cofre: '<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1M16 11h.01"/>',
   upload: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 21h14a2 2 0 0 0 2-2v-4"/><path d="M3 15v4a2 2 0 0 0 2 2"/>',
   menos: '<path d="M5 12h14"/>',
+  sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
   mercado: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
   restaurante: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
   transporte: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
@@ -879,6 +886,15 @@ function barra(g, l) {
 }
 const ESTADOS = { ok: 'sincronizado', sync: 'salvando…', pend: 'pendente', offline: 'offline', erro: 'erro', vazio: 'sem dados' };
 
+/* tema: automático (segue o celular), claro ou escuro; vale só para este aparelho */
+const mqEscuro = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : { matches: false, addEventListener() {} };
+function temaEscuro() { const t = LS.get('fin.tema', ''); return t === 'escuro' || (t !== 'claro' && mqEscuro.matches); }
+function aplicarTema(t) {
+  if (t === 'claro' || t === 'escuro') { LS.set('fin.tema', t); document.documentElement.dataset.tema = t; } else { LS.del('fin.tema'); delete document.documentElement.dataset.tema; }
+  const cor = temaEscuro() ? '#0B1118' : '#F4F5F7'; document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.removeAttribute('media'); m.content = cor; });
+  render();
+}
+try { mqEscuro.addEventListener('change', () => { if (!LS.get('fin.tema', '')) render(); }); } catch (e) {}
 function renderTopo() {
   const t = $('#topo');
   const temDados = !!D();
@@ -889,7 +905,8 @@ function renderTopo() {
   else if (S.view === 'inicio') tit = `<div class="ola"><b>${saudacao()}, ${esc(listaNomes(cfg().pessoas))}</b></div>`;
   else tit = `<h1>${esc(NOMES_TELA[S.view] || '')}</h1>`;
   let h = `<div class="topo1">${tit}<div class="topo-dir">${demo ? '<span class="demo-tag">Demonstração</span>' : ''}`;
-  if (Sync.store) h += `<button class="sync" data-act="forcar-sync" title="${esc(Sync.msg)}"><span class="dot ${Sync.estado}"></span>${ESTADOS[Sync.estado]}${Sync.pend.length ? ` (${Sync.pend.length})` : ''}</button>`;
+  if (Sync.store) h += `<button class="sync ${Sync.estado === 'ok' ? 'ok' : ''}" data-act="forcar-sync" title="${esc(ESTADOS[Sync.estado] + (Sync.msg ? ' · ' + Sync.msg : ''))}" aria-label="${esc(ESTADOS[Sync.estado])}"><span class="dot ${Sync.estado}"></span><span class="st">${ESTADOS[Sync.estado]}${Sync.pend.length ? ` (${Sync.pend.length})` : ''}</span></button>`;
+  h += `<button class="icon-btn" data-act="tema" aria-label="${temaEscuro() ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'}" title="${temaEscuro() ? 'Modo claro' : 'Modo escuro'}">${icon(temaEscuro() ? 'sol' : 'lua', 20)}</button>`;
   if (temDados && S.view !== 'ajustes') h += `<button class="icon-btn" data-act="ajustes" aria-label="Ajustes">${icon('engrenagem', 20)}</button>`;
   h += `</div></div>`;
   if (temDados && S.view !== 'ajustes') {
@@ -1469,7 +1486,9 @@ function vAjustes() {
       <p class="dica">O ciclo do orçamento vai do dia seguinte ao fechamento até o fechamento do mês seguinte.</p>
       <button class="btn" data-act="geral-salvar">Salvar</button></details>`;
     h += ['categorias', 'fixas', 'rendas', 'fundos', 'formas'].map(vEditor).join('');
-    h += `<section class="card"><h3>Importar</h3><button class="btn sec" data-act="importar">${icon('upload', 18, 2)}Importar fatura ou extrato (CSV ou OFX)</button><p class="dica">O app reconhece as categorias pelo nome da loja e pelo que vocês já lançaram, e pergunta só o que não souber.</p></section>`;
+    { const t = LS.get('fin.tema', '') || 'auto';
+      h += `<section class="card"><h3>Aparência</h3><div class="seg">${[['auto', 'Igual ao celular'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([v, n]) => `<button class="${t === v ? 'on' : ''}" data-act="tema-modo" data-v="${v}">${n}</button>`).join('')}</div><p class="dica">Também dá para trocar pelo botão de sol e lua, no topo. Vale só para este aparelho.</p></section>`; }
+    h += `<section class="card"><h3>Importar</h3><button class="btn sec" data-act="importar">${icon('upload', 18, 2)}Importar fatura ou extrato (CSV ou OFX)</button><p class="dica">Para a primeira carga do app. O arquivo é só lido, não fica guardado. O app reconhece as categorias pelo nome da loja e pergunta só o que não souber.</p></section>`;
     h += `<section class="card"><h3>Exportar</h3><button class="btn sec" data-act="csv">Baixar lançamentos (CSV para Excel)</button><button class="btn sec" data-act="backup">Baixar cópia completa (JSON)</button></section>`;
     h += `<section class="card"><h3>Apagar dados</h3>
       <button class="btn perigo" data-act="apagar-mes">Apagar os dados de um mês</button>
@@ -1478,7 +1497,7 @@ function vAjustes() {
   }
   if (demo) h += `<section class="card"><h3>Modo demonstração</h3><p class="sub">Os dados são fictícios e ficam só neste aparelho.</p><button class="btn" data-act="sair-demo">Sair da demonstração e conectar ao GitHub</button><button class="btn sec" data-act="reset-demo">Recomeçar a demonstração</button></section>`;
   else h += cardConexao() + `<section class="card"><button class="btn perigo" data-act="desconectar">Desconectar este aparelho</button><p class="dica">Remove o token deste aparelho. Os dados continuam no GitHub.</p></section>`;
-  h += `<p class="dica" style="text-align:center">Finanças da Casa · versão 2.3</p>`;
+  h += `<p class="dica" style="text-align:center">Finanças da Casa · versão 2.3.1</p>`;
   return h;
 }
 
@@ -1827,7 +1846,7 @@ function abrirImportar() {
         <div class="campo"><label>Cartão ou conta</label><div class="chips">${cartoes.map(f => `<button type="button" class="chip ${st.forma === f.id ? 'on' : ''}" data-forma="${esc(f.id)}">${esc(f.nome)}</button>`).join('')}</div></div>
         <label class="arquivo">${icon('upload', 26, 1.8)}<b>${st.arq ? esc(st.arq) : 'Escolher o arquivo'}</b><small>CSV ou OFX, baixado do app ou do site do banco</small><input type="file" id="i-arq" accept=".csv,.ofx,.txt,text/csv"></label>
         <details class="como"><summary>Como baixar o arquivo?</summary><p class="dica">No app ou no site do banco, abram a fatura (ou o extrato) e procurem “Exportar” ou “Baixar”. Escolham CSV ou OFX. Se só tiver Excel, abram no Excel e salvem como CSV.</p></details>
-        <div class="info-box">${icon('info', 18, 2)}<span>O arquivo é lido aqui no aparelho. Só os lançamentos vão para o repositório de vocês.</span></div>`;
+        <div class="info-box">${icon('info', 18, 2)}<span>O arquivo não é enviado nem guardado. O app lê aqui no aparelho, lança os gastos e descarta o arquivo. Só os lançamentos ficam no app.</span></div>`;
       else if (st.passo === 1) { const p = pend(), it = p[st.idx];
         if (!it) { st.passo = 2; return desenhar(); }
         h = dots(1) + `<div class="cat-t"><span class="sub">Sem categoria</span><b>${st.idx + 1} de ${p.length}</b></div><span class="pbar"><i style="width:${((st.idx + 1) / p.length * 100).toFixed(1)}%"></i></span>
@@ -1845,10 +1864,10 @@ function abrirImportar() {
           ${dup.length || st.prep.ignorados || ign.length ? `<details class="como"><summary>${dup.length + st.prep.ignorados + ign.length} ficam de fora</summary><div class="linhas">${st.prep.ignorados ? `<div class="ln"><div class="meio">Pagamentos, estornos e créditos</div><div class="val">${st.prep.ignorados}</div></div>` : ''}
             ${dup.map(x => `<div class="ln"><div class="meio"><b>${esc(x.desc)}</b><small>${fmtD(x.data)} · ${x.motivo}</small></div><div class="val">${fmt(x.v)}</div></div>`).join('')}${ign.map(x => `<div class="ln"><div class="meio"><b>${esc(x.desc)}</b><small>não é da casa</small></div><div class="val">${fmt(x.v)}</div></div>`).join('')}</div></details>` : ''}
           ${ok.length ? `<div class="sim-sec">O que entra${st.prep.cartao ? ` em ${MESES[+st.ciclo.slice(5, 7) - 1].toLowerCase()}` : ''}</div><div class="linhas">${Object.entries(porCat).sort((a, b) => b[1].v - a[1].v).map(([id, t]) => `<div class="ln"><div class="ic">${iconeCatHtml(id === '_conferir' ? 'alerta' : id)}</div><div class="meio"><b>${esc(nomeCat(id))}</b><small>${t.n} lançamento${t.n > 1 ? 's' : ''}${t.p ? `, ${t.p} parcelado${t.p > 1 ? 's' : ''}` : ''}</small></div><div class="val">${fmt(t.v)}</div></div>`).join('')}</div>
-          <p class="dica">Parcelas (como “2/8”) entram com as que faltam, para os próximos meses já contarem com elas. Dá para editar qualquer lançamento depois, no Extrato.</p>
+          <p class="dica">Parcelas (como “2/8”) entram com as que faltam, para os próximos meses já contarem com elas. Dá para editar qualquer lançamento depois, no Extrato. O arquivo não fica guardado: só os lançamentos.</p>
           <button class="btn grande" data-i="lancar">Lançar ${ok.length} gasto${ok.length > 1 ? 's' : ''} · ${fmt(soma(ok.map(x => x.v)))}</button>` : `<button class="btn grande" data-fechar>Fechar</button>`}`; }
       box.innerHTML = h;
-      const f = q('#i-arq'); if (f) f.onchange = () => ler(f.files[0]);
+      const f = q('#i-arq'); if (f) f.onchange = () => { const file = f.files[0]; f.value = ''; ler(file); };
       const sc = q('#i-ciclo'); if (sc) sc.onchange = () => { st.ciclo = sc.value; refazer(); desenhar(); };
     };
     const refazer = () => { const antes = st.prep ? Object.fromEntries(st.prep.itens.map(x => [x.i, x])) : {};
@@ -1886,7 +1905,7 @@ function abrirImportar() {
           if (x.pc && x.pc.k > 1) l.parcOffset = x.pc.k - 1; return l; });
         const ops = [{ t: 'lanc.lote', ls }];
         Object.entries(st.regras || {}).forEach(([p, cc]) => { if (p.length >= 3) ops.push({ t: 'regra.add', r: { p, c: cc } }); });
-        Sync.enfileirar(ops); fecharSheet(); toast(`${ls.length} gasto${ls.length > 1 ? 's' : ''} lançado${ls.length > 1 ? 's' : ''}.`, 3500); return; }
+        st.brutos = st.prep = null; Sync.enfileirar(ops); fecharSheet(); toast(`${ls.length} gasto${ls.length > 1 ? 's' : ''} lançado${ls.length > 1 ? 's' : ''}. O arquivo foi descartado; a cópia baixada no celular vocês podem apagar.`, 5500); return; }
     });
     desenhar();
   });
@@ -2135,6 +2154,8 @@ const ACT = {
   lancar: () => abrirLancamento(),
   simular: el => abrirSimulador(el && el.dataset ? el.dataset.id : null),
   importar: () => abrirImportar(),
+  tema: () => aplicarTema(temaEscuro() ? 'claro' : 'escuro'),
+  'tema-modo': el => aplicarTema(el.dataset.v),
   'cats-todas': () => { S.catsTodas = !S.catsTodas; render(); },
   editar: el => { const l = D().lancamentos.find(x => x.id === el.dataset.id); if (l) abrirLancamento(l); },
   filtrar: el => { if (S.view === 'extrato') { S.filtroCat = el.dataset.id || null; render(); } else navegar('extrato', el.dataset.id || null, false); },

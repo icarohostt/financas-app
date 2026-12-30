@@ -69,4 +69,5 @@ Para instalar como aplicativo:
 - **Posso comprar?** (no Início e em Metas): informe o que quer comprar, o preço, como pensa pagar e se é necessidade, vontade ou impulso. O app diz se cabe, mostra os caminhos (cortar gastos, tirar das metas ou juntar e comprar à vista), a previsão do dinheiro guardado e já ajusta o planejamento ou cria a meta.
 - **Início reorganizado**: renda, gastos e metas no cartão do topo; grupos "Agora" e "Este mês"; ritmo comparado com o ciclo anterior; "Esta semana" com entradas, contas e faturas.
 - **Metas com prazo** (Ajustes › Caixinhas): o app avisa quando uma meta atrasa e oferece como recuperar. Metas marcadas como protegidas não são usadas pelo simulador.
-- **Importar fatura ou extrato** (Extrato ou Ajustes): arquivos CSV ou OFX, lidos no próprio aparelho. O app reconhece categorias, pergunta o que não souber, evita duplicados e lembra as respostas.
+- **Importar fatura ou extrato** (Extrato ou Ajustes): arquivos CSV ou OFX, lidos no próprio aparelho e descartados em seguida (o arquivo não é enviado nem guardado; só os lançamentos ficam no app). O app reconhece categorias, pergunta o que não souber, evita duplicados e lembra as respostas.
+- **Modo claro e escuro**: botão de sol e lua no topo, ao lado da engrenagem. Em Ajustes › Aparência dá para voltar a seguir o celular. Vale para cada aparelho.
