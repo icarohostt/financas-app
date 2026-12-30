@@ -1,3 +1,20 @@
+# Finanças da Casa — versão 3.0 (método do diário)
+
+A partir da versão 3.0 o app segue o método do diário:
+
+- **Cinco tipos de lançamento:** Entradas, Saídas (saem da conta), Diários (gastos do dia a dia), Economias (o que vão guardar) e Cartão (contas e parcelas que vêm na fatura).
+- **Diário do mês** = (entradas − saídas − cartão − economias) ÷ dias do mês. Pode ser calculado sozinho ou fixado em Menu › Valor do diário.
+- **Saldos:** uma linha por dia, com o saldo previsto até o fim do mês. A cor do saldo funciona como termômetro (verde, amarelo, vermelho). O filtro troca a coluna do meio entre os cinco tipos. Toque num dia para ver e editar os lançamentos dele.
+- **Totais:** Performance (sobrou dinheiro), Economizado (contra o ideal, 20% por padrão), Custo de vida e Diário médio, mais as movimentações do mês.
+- **Tags:** mostram para onde foram os diários. Não têm limite próprio.
+- **Menu:** o que repete todo mês (entradas, saídas, cartão, economias), saldo inicial, diário, ideal de economia, tags, pessoas, aparência, exportação e conexão.
+
+Os dados ficam em `diario.json` no repositório de dados (o mesmo token de antes). O arquivo `financas.json` da versão 2 continua lá, sem mudanças. A versão 2 completa está no histórico do Git (commit 5c474c2).
+
+Compras do dia a dia no cartão entram como **Diário**. Não lancem o pagamento da fatura: as contas fixas do cartão já entram como **Cartão**.
+
+---
+
 # Finanças da Casa
 
 App de orçamento doméstico do casal. A ideia central: **antes de o ciclo começar, cada real da renda recebe um destino** (contas fixas, limite de cada categoria e metas). Durante o ciclo, cada gasto é lançado na hora e o app mostra quanto ainda resta em cada categoria.
