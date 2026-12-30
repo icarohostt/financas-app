@@ -63,3 +63,10 @@ Para instalar como aplicativo:
 - Cada alteração é uma operação reaplicável. Se os dois gravarem ao mesmo tempo, o GitHub recusa a versão desatualizada, o app baixa a nova e reaplica as suas alterações, sem perder lançamentos.
 - O token fica salvo apenas no navegador do aparelho e só é enviado para `api.github.com`.
 - Há um **modo demonstração** (dados fictícios, só no aparelho) para testar sem conectar.
+
+## Novidades da versão 2.3
+
+- **Posso comprar?** (no Início e em Metas): informe o que quer comprar, o preço, como pensa pagar e se é necessidade, vontade ou impulso. O app diz se cabe, mostra os caminhos (cortar gastos, tirar das metas ou juntar e comprar à vista), a previsão do dinheiro guardado e já ajusta o planejamento ou cria a meta.
+- **Início reorganizado**: renda, gastos e metas no cartão do topo; grupos "Agora" e "Este mês"; ritmo comparado com o ciclo anterior; "Esta semana" com entradas, contas e faturas.
+- **Metas com prazo** (Ajustes › Caixinhas): o app avisa quando uma meta atrasa e oferece como recuperar. Metas marcadas como protegidas não são usadas pelo simulador.
+- **Importar fatura ou extrato** (Extrato ou Ajustes): arquivos CSV ou OFX, lidos no próprio aparelho. O app reconhece categorias, pergunta o que não souber, evita duplicados e lembra as respostas.
