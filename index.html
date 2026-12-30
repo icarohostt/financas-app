@@ -208,8 +208,8 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;padding:4px 0}
 <script>
 /* =====================================================================
    Finanças da Casa 3.0 — método do diário
-   Cinco tipos de lançamento: Entradas, Saídas, Diários, Economias e Cartão.
-   Diário do mês = (entradas − saídas − cartão − economias) ÷ dias do mês.
+   Quatro tipos de lançamento: Entradas, Saídas, Diários e Economias.
+   Diário do mês = (entradas − saídas − economias) ÷ dias do mês.
    Os dados ficam num arquivo JSON no repositório privado do GitHub (diario.json).
    ===================================================================== */
 
@@ -256,10 +256,9 @@ const TIPOS = {
   D:  { um: 'Diário', varios: 'Diários', letra: 'D', btn: 'Adicionar diário' },
   E:  { um: 'Entrada', varios: 'Entradas', letra: '↓', btn: 'Adicionar entrada' },
   S:  { um: 'Saída', varios: 'Saídas', letra: '↑', btn: 'Adicionar saída' },
-  Ec: { um: 'Economia', varios: 'Economias', letra: 'E', btn: 'Adicionar economia' },
-  C:  { um: 'Cartão', varios: 'Cartão', letra: 'C', btn: 'Adicionar no cartão' }
+  Ec: { um: 'Economia', varios: 'Economias', letra: 'E', btn: 'Adicionar economia' }
 };
-const ORDEM = ['D', 'E', 'S', 'Ec', 'C'];
+const ORDEM = ['D', 'E', 'S', 'Ec'];
 const SETA = { E: '<path d="M12 5v14M19 12l-7 7-7-7"/>', S: '<path d="M12 19V5M5 12l7-7 7 7"/>' };
 function badge(t, cls) {
   const c = SETA[t] ? `<svg width="60%" height="60%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SETA[t]}</svg>` : TIPOS[t].letra;
@@ -279,6 +278,7 @@ function dadosVazios(pessoas) {
 }
 function normalizar(d) {
   d.recorrentes = d.recorrentes || []; d.movs = d.movs || []; d.ajustes = d.ajustes || {};
+  d.recorrentes.forEach(r => { if (r.tipo === 'C') r.tipo = 'S'; }); d.movs.forEach(m => { if (m.tipo === 'C') m.tipo = 'S'; }); // o tipo Cartão da 3.0 virou Saída
   const c = d.config = d.config || {};
   c.pessoas = c.pessoas || []; c.tags = c.tags || []; c.inicio = c.inicio || ymHoje();
   if (c.saldoInicial == null) c.saldoInicial = 0; if (c.ideal == null) c.ideal = 20;
@@ -370,7 +370,7 @@ function dadosDemo() {
   const R = (tipo, descricao, valor, dia, extra) => d.recorrentes.push(Object.assign({ id: uid() + d.recorrentes.length, tipo, descricao, valor, dia, desde: ym }, extra || {}));
   R('E', 'Salário Ana', 450000, 5); R('E', 'Salário Beto', 250000, 20);
   R('S', 'Aluguel', 150000, 10); R('S', 'Luz', 22000, 15); R('S', 'Internet', 10000, 15);
-  R('C', 'Streaming', 4000, 20); R('C', 'Loja de móveis', 30000, 8, { parcelas: 10, ate: ymAdd(ym, 9) });
+  R('S', 'Streaming (cartão)', 4000, 20); R('S', 'Loja de móveis (cartão)', 30000, 8, { parcelas: 10, ate: ymAdd(ym, 9) });
   R('Ec', 'Reserva de emergência', 70000, 5);
   const dHoje = +hoje.slice(8, 10);
   [[1, 6420, 'Padaria', 'mercado'], [2, 18490, 'Supermercado', 'mercado'], [3, 8990, 'Pizza', 'restaurante'], [4, 5000, 'Posto', 'transporte'], [6, 4720, 'Farmácia', 'farmacia'], [7, 12000, 'Cinema', 'lazer']]
@@ -400,7 +400,7 @@ const Sync = {
     if (!this.remoto) { this.vista = null; return; }
     let d = normalizar(clone(this.remoto));
     for (const op of this.pend) { try { d = aplicarOp(d, op); } catch (e) { console.warn('op ignorada', op, e); } }
-    this.vista = d; Calc.limpar();
+    this.vista = normalizar(d); Calc.limpar();
   },
   guardar() { LS.set(this.chave('cache'), { d: this.remoto, sha: this.sha }); LS.set(this.chave('pend'), this.pend); },
   setEstado(e, m) { this.estado = e; this.msg = m || ''; renderTopo(); },
@@ -519,10 +519,10 @@ const Calc = {
   mes(ym) {
     if (this.cache[ym]) return this.cache[ym];
     const c = cfg(), itens = this.itens(ym), n = diasNoMes(ym), hoje = hojeISO();
-    const tot = { D: 0, E: 0, S: 0, Ec: 0, C: 0 }, porDia = {};
-    for (let i = 1; i <= n; i++) porDia[i] = { D: 0, E: 0, S: 0, Ec: 0, C: 0 };
-    itens.forEach(it => { tot[it.tipo] += it.valor; porDia[+it.data.slice(8, 10)][it.tipo] += it.valor; });
-    const paraDia = tot.E - tot.S - tot.C - tot.Ec;
+    const tot = { D: 0, E: 0, S: 0, Ec: 0 }, porDia = {};
+    for (let i = 1; i <= n; i++) porDia[i] = { D: 0, E: 0, S: 0, Ec: 0 };
+    itens.forEach(it => { if (!(it.tipo in tot)) return; tot[it.tipo] += it.valor; porDia[+it.data.slice(8, 10)][it.tipo] += it.valor; });
+    const paraDia = tot.E - tot.S - tot.Ec;
     const auto = Math.max(0, Math.round(paraDia / n));
     const diario = c.diarioFixo != null ? c.diarioFixo : auto;
     let ini;
@@ -533,7 +533,7 @@ const Calc = {
     for (let i = 1; i <= n; i++) {
       const iso = `${ym}-${pad(i)}`, p = porDia[i];
       const usado = iso < hoje ? p.D : Math.max(p.D, diario);
-      s += p.E - p.S - p.C - p.Ec - usado;
+      s += p.E - p.S - p.Ec - usado;
       dias.push({ i, iso, p, usado, saldo: s, passado: iso < hoje, hoje: iso === hoje });
     }
     const decorridos = hoje.slice(0, 7) > ym ? n : hoje.slice(0, 7) < ym ? 0 : +hoje.slice(8, 10);
@@ -693,14 +693,15 @@ function vQuemSou() {
 /* ----- Saldos ----- */
 function vPrimeiros() {
   const d = D(), c = cfg(), tem = t => d.recorrentes.some(r => r.tipo === t);
-  if (tem('E') && (tem('S') || tem('C')) && (c.saldoInicial || d.movs.length)) return '';
+  const saldoOk = !!(c.saldoInformado || c.saldoInicial), pronto = tem('E') && tem('S') && saldoOk;
+  if (c.passosOk || pronto) return '';
   const P = (n, feito, t, s, act, v) => `<button class="passo ${feito ? 'feito' : ''}" data-act="${act}" ${v ? `data-v="${v}"` : ''}><span class="n">${feito ? icon('check', 14, 3) : n}</span><span class="tx"><b>${t}</b><small>${s}</small></span>${icon('dir', 18, 2)}</button>`;
-  return `<section class="primeiros"><h3>Primeiros passos</h3><p class="sub" style="margin:0 0 6px">Cadastrem o que se repete todo mês. O app calcula o diário sozinho.</p>
+  return `<section class="primeiros"><h3>Primeiros passos</h3><p class="sub" style="margin:0 0 6px">Cadastrem o que se repete todo mês. O app calcula o diário sozinho. Este cartão some quando entradas, saídas e saldo inicial estiverem preenchidos.</p>
     ${P(1, tem('E'), 'Entradas', 'salários, pró-labores, vale', 'menu-sub', 'E')}
-    ${P(2, tem('S'), 'Saídas', 'contas que saem da conta', 'menu-sub', 'S')}
-    ${P(3, tem('C'), 'Cartão', 'contas e parcelas que vêm na fatura', 'menu-sub', 'C')}
-    ${P(4, tem('Ec'), 'Economias', 'quanto vão guardar por mês', 'menu-sub', 'Ec')}
-    ${P(5, !!c.saldoInicial, 'Saldo inicial', 'o que têm na conta hoje', 'saldo-ini')}</section>`;
+    ${P(2, tem('S'), 'Saídas', 'contas e parcelas, inclusive as do cartão', 'menu-sub', 'S')}
+    ${P(3, tem('Ec'), 'Economias', 'quanto vão guardar por mês (opcional)', 'menu-sub', 'Ec')}
+    ${P(4, saldoOk, 'Saldo inicial', 'o que têm na conta hoje, pode ser zero', 'saldo-ini')}
+    <button class="lnk" data-act="passos-ok" style="padding:10px 0 0">Esconder este cartão</button></section>`;
 }
 function valorFiltro(dia, f, m) {
   if (f === 'D') return dia.passado ? dia.p.D : (dia.p.D || (dia.hoje ? 0 : m.diario));
@@ -719,7 +720,7 @@ function vSaldos() {
       <span class="v ${zero ? 'zero' : acima ? 'acima' : prev ? 'prev' : ''}">${fmt(v)}</span>
       <span class="s ${termometro(dia.saldo, m.diario)}">${fmt(dia.saldo)}</span></button>`;
   }).join('');
-  const tots = { D: soma(m.dias.filter(x => x.passado || x.hoje).map(x => x.p.D)), E: m.tot.E, S: m.tot.S, Ec: m.tot.Ec, C: m.tot.C };
+  const tots = { D: soma(m.dias.filter(x => x.passado || x.hoje).map(x => x.p.D)), E: m.tot.E, S: m.tot.S, Ec: m.tot.Ec };
   const pop = S.menuAberto ? `<div class="menu-pop" role="listbox" aria-label="Mostrar na coluna"><div class="tt">Mostrar na coluna · total do mês</div>
     ${ORDEM.map(t => `<button role="option" aria-selected="${t === f}" class="${t === f ? 'on' : ''}" data-act="filtro" data-v="${t}">${badge(t, 'g')}<span class="nm">${TIPOS[t].varios}</span><small>${fmt(tots[t])}</small>${t === f ? `<b class="cor-E" style="display:flex">${icon('check', 18, 2.4)}</b>` : '<b style="width:18px"></b>'}</button>`).join('')}</div>` : '';
   return `${vPrimeiros()}
@@ -735,7 +736,7 @@ function vSaldos() {
 /* ----- Totais ----- */
 function vTotais() {
   const m = Calc.mes(S.mes), c = cfg(), t = m.tot;
-  const dReal = t.D, perf = t.E - t.S - dReal - t.Ec - t.C, custo = t.S + dReal + t.C;
+  const dReal = t.D, perf = t.E - t.S - dReal - t.Ec, custo = t.S + dReal;
   const pct = t.E ? t.Ec / t.E : 0, ideal = (c.ideal || 0) / 100, escala = Math.max(.5, pct * 1.2, ideal * 1.5);
   const medio = m.decorridos ? Math.round(dReal / m.decorridos) : 0;
   const op = s => `<em>${s}</em>`, b = x => badge(x, 'p');
@@ -743,17 +744,17 @@ function vTotais() {
   const mov = (x, sub) => `<button class="linha" data-act="lista-tipo" data-v="${x}">${badge(x, 'g')}<span class="tx"><b>${TIPOS[x].varios}</b><small>${sub}</small></span><span class="vv cor-${x}">${fmt(t[x])}</span><span class="ch">${icon('dir', 16, 2.2)}</span></button>`;
   const n = x => { const k = m.itens.filter(i => i.tipo === x).length; return `${k} lançamento${k === 1 ? '' : 's'}`; };
   return `<section class="card" style="padding-bottom:4px"><h3>Cálculos do mês</h3>
-    <div class="calc" style="border-top:0"><span class="l"><b>Performance</b><span class="f">${b('E')}${op('−')}${b('S')}${op('−')}${b('D')}${op('−')}${b('Ec')}${op('−')}${b('C')}</span></span>
+    <div class="calc" style="border-top:0"><span class="l"><b>Performance</b><span class="f">${b('E')}${op('−')}${b('S')}${op('−')}${b('D')}${op('−')}${b('Ec')}</span></span>
       <span class="r"><b class="${perf < 0 ? 'neg' : 'cor-E'}">${fmt(perf)}</b><small>${perf < 0 ? 'Faltou dinheiro' : 'Sobrou dinheiro'}</small></span></div>
     <div class="calc"><span class="l"><b>Economizado</b><span class="f">${b('Ec')}${op('÷')}${b('E')}</span></span>
       <span class="r"><span class="ebar" aria-hidden="true"><i style="width:${Math.min(100, pct / escala * 100).toFixed(0)}%"></i><u style="left:${(ideal / escala * 100).toFixed(0)}%"></u></span><b class="cor-Ec">${Math.round(pct * 100)}%</b><small>${ecoTxt}</small></span></div>
-    <div class="calc"><span class="l"><b>Custo de vida</b><span class="f">${b('S')}${op('+')}${b('D')}${op('+')}${b('C')}</span></span>
+    <div class="calc"><span class="l"><b>Custo de vida</b><span class="f">${b('S')}${op('+')}${b('D')}</span></span>
       <span class="r"><b>${fmt(custo)}</b><small>${t.E ? (custo <= t.E ? 'Dentro da renda' : 'Acima da renda') + ` · ${Math.round(custo / t.E * 100)}%` : 'sem entradas'}</small></span></div>
     <div class="calc"><span class="l"><b>Diário médio</b><span class="f">${b('D')}${op('÷')}<span>${m.decorridos} dia${m.decorridos === 1 ? '' : 's'}</span></span></span>
       <span class="r"><b class="${medio > m.diario ? 'neg' : 'cor-E'}">${fmt(medio)}</b><small>meta ${fmt(m.diario)}</small></span></div>
   </section>
   <section class="card" style="padding-bottom:4px"><h3>Movimentações do mês</h3>
-    ${mov('E', n('E'))}${mov('S', n('S'))}${mov('D', m.decorridos && m.decorridos < m.n ? 'até hoje' : n('D'))}${mov('Ec', n('Ec'))}${mov('C', n('C'))}
+    ${mov('E', n('E'))}${mov('S', n('S'))}${mov('D', m.decorridos && m.decorridos < m.n ? 'até hoje' : n('D'))}${mov('Ec', n('Ec'))}
   </section>
   <button class="lnk" data-act="como">Como o diário de ${fmt(m.diario)} é calculado ›</button>`;
 }
@@ -776,7 +777,7 @@ function vTags() {
 }
 
 /* ----- Menu ----- */
-const COR_T = { E: '#0B7A5C', S: '#C2410C', C: '#4B5563', Ec: '#7A5AF8', D: '#2F6FB5' };
+const COR_T = { E: '#0B7A5C', S: '#C2410C', Ec: '#7A5AF8', D: '#2F6FB5' };
 function mrow(o) {
   return `<button type="button" class="aj-row ${o.cls || ''}" data-act="${o.act}" ${o.attrs || ''}><span class="aj-ti" style="background:${o.cor}">${o.icHtml || icon(o.ic, 19, 2)}</span>
     <span class="aj-t"><b>${o.t}</b>${o.s ? `<small>${o.s}</small>` : ''}</span>${o.v ? `<span class="aj-v">${o.v}</span>` : ''}${o.sem ? '' : `<span class="aj-ch">${icon('dir', 18, 2.2)}</span>`}</button>`;
@@ -789,7 +790,7 @@ function vMenu() {
   const sub = (t, s) => `${nRec(t)} que repete${nRec(t) === 1 ? '' : 'm'} · ${s}`;
   const linhaT = (t, ic, s) => mrow({ act: 'menu-sub', attrs: `data-v="${t}"`, icHtml: t === 'E' || t === 'S' ? icon(t === 'E' ? 'baixo2' : 'cima2', 19, 2.2) : icon(ic, 19, 2), cor: COR_T[t], t: TIPOS[t].varios, s: sub(t, s), v: fmtC(m.tot[t]) });
   return `<div class="grupo">O mês de vocês</div><div class="aj-lista">
-    ${linhaT('E', '', 'salários e vale')}${linhaT('S', '', 'saem da conta')}${linhaT('C', 'cartao', 'contas e parcelas')}${linhaT('Ec', 'cofre', 'reserva e metas')}
+    ${linhaT('E', '', 'salários e vale')}${linhaT('S', '', 'contas e parcelas')}${linhaT('Ec', 'cofre', 'reserva e metas')}
     ${mrow({ act: 'saldo-ini', ic: 'carteira', cor: '#5A6472', t: 'Saldo inicial', s: `o que tinham na conta no início de ${curto(c.inicio)}`, v: fmtC(c.saldoInicial) })}</div>
   <div class="grupo">Diário</div><div class="aj-lista">
     ${mrow({ act: 'diario-cfg', ic: 'calc', cor: COR_T.D, t: 'Valor do diário', s: c.diarioFixo != null ? 'valor fixo, definido por vocês' : 'calculado sozinho todo mês', v: fmt(m.diario) })}
@@ -807,15 +808,14 @@ function vMenu() {
   <div class="grupo">Zona de cuidado</div><div class="aj-lista">
     ${mrow({ act: 'apagar', ic: 'lixo', cor: '#C2410C', t: 'Apagar tudo e começar do zero', cls: 'neg' })}
     ${demo ? mrow({ act: 'reset-demo', ic: 'troca', cor: '#8F2A12', t: 'Recomeçar a demonstração', cls: 'neg', sem: true }) : mrow({ act: 'desconectar', ic: 'sair', cor: '#8F2A12', t: 'Desconectar este aparelho', s: 'os dados continuam no GitHub', cls: 'neg', sem: true })}</div>
-  <p class="rodape">Finanças da Casa · versão 3.0 · método do diário</p>`;
+  <p class="rodape">Finanças da Casa · versão 3.1 · método do diário</p>`;
 }
 function vListaRec(t) {
   const ym = ymHoje(), lst = D().recorrentes.filter(r => r.tipo === t).sort((a, b) => (a.dia - b.dia) || (b.valor - a.valor));
   const ativos = lst.filter(r => recAtivo(r, ym) || r.desde > ym), fim = lst.filter(r => !(recAtivo(r, ym) || r.desde > ym));
   const linha = r => mrow({ act: 'editar-rec', attrs: `data-v="${r.id}"`, icHtml: badge(t), cor: 'transparent', t: esc(r.descricao || TIPOS[t].um),
     s: [`dia ${r.dia}`, r.parcelas ? `parcela ${Math.max(1, Math.min(r.parcelas, numParcela(r, ym)))} de ${r.parcelas}` : (r.ate ? 'até ' + curto(r.ate) : 'todo mês'), r.desde > ym ? 'começa em ' + curto(r.desde) : '', nomeTag(r.tag) ? '#' + esc(nomeTag(r.tag)) : ''].filter(Boolean).join(' · '), v: fmt(r.valor) });
-  const ajuda = { E: 'Salários, pró-labores, vale-alimentação: tudo que entra todo mês.', S: 'Contas que saem da conta: aluguel, luz, internet, boletos, Pix fixos.',
-    C: 'Contas e parcelas que vêm na fatura do cartão. As compras do dia a dia no cartão entram como Diário. Não lancem o pagamento da fatura.', Ec: 'O que vão guardar todo mês: reserva, viagem, provisões. Lancem no dia em que o salário cai.' }[t];
+  const ajuda = { E: 'Salários, pró-labores, vale-alimentação: tudo que entra todo mês.', S: 'Contas fixas e parcelas: aluguel, luz, internet, boletos e também as assinaturas e parcelas que vêm na fatura do cartão, no dia em que vencem. As compras do dia a dia no cartão entram como Diário. Não lancem o pagamento da fatura.', Ec: 'O que vão guardar todo mês: reserva, viagem, provisões. Lancem no dia em que o salário cai.' }[t];
   return `<h1 class="aj-h">${TIPOS[t].varios}</h1>
     <div class="aj-resumo"><div><span>Neste mês</span><b>${fmt(Calc.mes(ym).tot[t])}</b></div><div><span>Que repetem</span><b>${ativos.length}</b></div></div>
     <p class="sub" style="margin:-6px 4px 14px;line-height:1.45">${ajuda}</p>
@@ -857,7 +857,7 @@ function abrirLanc(mov, pre) {
       if (q('#l-n')) q('#l-n').hidden = rep !== 'parc';
       const v = parseValor(q('#l-valor').value), n = q('#l-n') ? +q('#l-n').value : 0;
       q('#l-dica').textContent = rep === 'parc' && v > 0 && n > 1 ? `${n} parcelas de ${fmt(v)} a partir de ${curto(q('#l-data').value.slice(0, 7))}. Digite o valor de cada parcela.` :
-        t === 'D' ? 'Diário: gastos do dia a dia, no débito, Pix, dinheiro ou cartão.' : t === 'C' ? 'Cartão: contas e parcelas que vêm na fatura. Compras do dia a dia no cartão entram como Diário.' : '';
+        t === 'D' ? 'Diário: gastos do dia a dia, no débito, Pix, dinheiro ou cartão.' : t === 'S' ? 'Saída: conta fixa ou parcela, inclusive as que vêm na fatura do cartão.' : '';
     };
     sh.addEventListener('input', atual); sh.addEventListener('change', atual); atual();
     setTimeout(() => q('#l-valor').focus(), 80);
@@ -989,7 +989,7 @@ function abrirComo() {
   const P = (txt, v, cls, sn, forte) => `<div class="conta-passo ${forte ? 'forte' : ''}"><span class="sn">${sn || ''}</span><span>${txt}</span><b class="${cls || ''}">${v}</b></div>`;
   abrirSheet(`Diário de ${MESES[+ym.slice(5, 7) - 1].toLowerCase()}`, `
     <h3 style="font-size:24px;font-weight:800;letter-spacing:-.5px;margin:4px 0 6px">Como chegamos em <span style="white-space:nowrap">${fmt(m.diario)}</span></h3>
-    ${P('Entradas do mês', fmt(t.E), 'cor-E')}${P('Saídas', fmt(t.S), 'cor-S', '−')}${P('Cartão', fmt(t.C), 'cor-C', '−')}${P('Economias', fmt(t.Ec), 'cor-Ec', '−')}
+    ${P('Entradas do mês', fmt(t.E), 'cor-E')}${P('Saídas', fmt(t.S), 'cor-S', '−')}${P('Economias', fmt(t.Ec), 'cor-Ec', '−')}
     ${P('Sobra para o dia a dia', fmt(m.paraDia), m.paraDia < 0 ? 'neg' : '', '=', true)}${P(`Dias em ${MESES[+ym.slice(5, 7) - 1].toLowerCase()}`, String(m.n), '', '÷')}
     ${P(fixo ? 'Diário calculado' : 'Diário', fmt(m.auto), 'cor-E', '=', !fixo)}
     ${fixo ? P('Diário que vocês fixaram', fmt(m.diario), 'cor-E', '→', true) : ''}
@@ -1009,7 +1009,7 @@ function abrirSaldoIni() {
     sh.querySelector('#si-ok').onclick = () => {
       const ym = sh.querySelector('#si-mes').value, txt = sh.querySelector('#si-v').value.trim(), v = txt ? parseValor(txt) : 0;
       if (!/^\d{4}-\d{2}$/.test(ym)) return toast('Escolha o mês.'); if (isNaN(v)) return toast('Valor inválido.');
-      Sync.enfileirar([{ t: 'config.set', path: ['inicio'], v: ym }, { t: 'config.set', path: ['saldoInicial'], v }]); fecharSheet(); toast('Saldo inicial salvo.');
+      Sync.enfileirar([{ t: 'config.set', path: ['inicio'], v: ym }, { t: 'config.set', path: ['saldoInicial'], v }, { t: 'config.set', path: ['saldoInformado'], v: true }]); fecharSheet(); toast('Saldo inicial salvo.');
     };
   });
 }
@@ -1021,7 +1021,7 @@ function abrirDiarioCfg() {
     <button class="btn grande" id="dc-ok">Salvar</button>`, sh => {
     const q = s => sh.querySelector(s);
     const atual = () => { sh.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === modo)); q('#dc-campo').hidden = modo !== 'fixo';
-      q('#dc-ex').textContent = modo === 'auto' ? `Todo mês: (entradas − saídas − cartão − economias) ÷ dias. Em ${MESES[+m.ym.slice(5, 7) - 1].toLowerCase()} dá ${fmt(m.auto)} por dia.` : `O mesmo valor todos os dias, como uma mesada. Pelo cálculo, ${MESES[+m.ym.slice(5, 7) - 1].toLowerCase()} comportaria ${fmt(m.auto)}.`; };
+      q('#dc-ex').textContent = modo === 'auto' ? `Todo mês: (entradas − saídas − economias) ÷ dias. Em ${MESES[+m.ym.slice(5, 7) - 1].toLowerCase()} dá ${fmt(m.auto)} por dia.` : `O mesmo valor todos os dias, como uma mesada. Pelo cálculo, ${MESES[+m.ym.slice(5, 7) - 1].toLowerCase()} comportaria ${fmt(m.auto)}.`; };
     sh.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { modo = b.dataset.m; atual(); }); atual();
     q('#dc-ok').onclick = () => { let v = null; if (modo === 'fixo') { v = parseValor(q('#dc-v').value); if (!(v >= 0)) return toast('Valor inválido.'); } Sync.enfileirar({ t: 'config.set', path: ['diarioFixo'], v }); fecharSheet(); toast('Diário salvo.'); };
   });
@@ -1088,6 +1088,7 @@ const ACT = {
   'novo-rec': el => abrirRec(null, null, { tipo: el.dataset.t }),
   'editar-rec': el => { const r = D().recorrentes.find(x => x.id === el.dataset.v); if (r) abrirRec(r, null); },
   'saldo-ini': () => abrirSaldoIni(),
+  'passos-ok': () => { Sync.enfileirar({ t: 'config.set', path: ['passosOk'], v: true }); toast('Primeiros passos escondidos.', 'Tudo continua no Menu.'); },
   'diario-cfg': () => abrirDiarioCfg(),
   'ideal-cfg': () => abrirIdeal(),
   como: () => abrirComo(),
