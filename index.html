@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B1118" media="(prefers-color-scheme: dark)">
 <script>try{var t=JSON.parse(localStorage.getItem("fin.tema"));if(t==="claro"||t==="escuro")document.documentElement.dataset.tema=t}catch(e){}</script>
@@ -40,6 +40,9 @@
 html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;color:inherit}
+html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font-size:16px!important}
+.valor-in input{font-size:44px!important}
 svg{flex:none}
 #topo{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(12px + env(safe-area-inset-top)) 12px 10px;max-width:720px;margin:0 auto}
 .topo1{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -152,7 +155,7 @@ input:focus,select:focus{outline:none;border-color:var(--pri)}
 .valor-in input{border:0!important;background:transparent!important;padding:0!important;font-size:44px;font-weight:800;letter-spacing:-1.4px;width:100%;min-width:0}
 .fl{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--linha);min-height:54px}
 .fl>.ic{color:var(--tx2);display:flex;width:24px;justify-content:center}
-.fl input,.fl select{border:0!important;background:transparent!important;padding:10px 0!important;font-size:15.5px;flex:1;min-width:0}
+.fl input,.fl select{border:0!important;background:transparent!important;padding:10px 0!important;flex:1;min-width:0}
 .fl select{font-weight:600;appearance:auto}
 .fl .num{width:70px!important;flex:none;border:1.5px solid var(--borda)!important;padding:8px 10px!important;border-radius:10px;text-align:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px 16px;background:var(--pri);color:var(--pri-tx);font-weight:700;cursor:pointer;width:100%;margin-top:12px}
@@ -499,6 +502,12 @@ const cfg = () => Sync.vista && Sync.vista.config;
 const eu = () => LS.get('fin.eu', '');
 const tagPorId = id => (cfg().tags || []).find(t => t.id === id);
 const nomeTag = id => { const t = id && tagPorId(id); return t ? t.nome : ''; };
+function mesRef() { // mês que o Menu mostra: o atual ou, se estiver vazio, o primeiro mês que já tem algo cadastrado
+  const h = ymHoje(), d = D(); if (!d) return h;
+  if (d.recorrentes.some(r => recAtivo(r, h)) || d.movs.some(m => m.data.slice(0, 7) === h)) return h;
+  const prox = [...d.recorrentes.map(r => r.desde), ...d.movs.map(m => m.data.slice(0, 7))].filter(x => x > h).sort()[0];
+  return prox || h;
+}
 function recAtivo(r, ym) { return r.desde <= ym && (!r.ate || ym <= r.ate); }
 function numParcela(r, ym) { return ymDiff(ym, r.desde) + 1; }
 /* Cálculos por mês, guardados até os dados mudarem. */
@@ -728,7 +737,7 @@ function vSaldos() {
   <section class="tab"><div class="tab-in">
     <div class="cab"><span class="rot">Dia</span><button class="filtro" data-act="abrir-filtro" aria-haspopup="listbox" aria-expanded="${S.menuAberto}">${badge(f)}${TIPOS[f].varios}${icon('baixo', 16, 2.2)}</button>
       <span class="sal">${icon('monte', 18, 2)}Saldos</span></div>
-    <div class="inicial"><span>Saldo inicial · ${m.antesDoInicio ? 'antes do controle' : m.ym === cfg().inicio ? 'informado' : 'fim de ' + curto(ymAdd(m.ym, -1))}</span><b>${fmt(m.ini)}</b></div>
+    <div class="inicial" data-act="saldo-ini" role="button" style="cursor:pointer"><span>Saldo inicial · ${m.antesDoInicio ? 'antes do controle' : m.ym === cfg().inicio ? 'informado' : 'fim de ' + curto(ymAdd(m.ym, -1))}</span><b>${fmt(m.ini)}</b></div>
     ${linhas}</div>${pop}</section>
   <p class="dica" style="text-align:center">Toque num dia para ver e editar os lançamentos dele.</p>`;
 }
@@ -785,7 +794,7 @@ function mrow(o) {
 function vMenu() {
   if (S.sub === 'conexao') return `<h1 class="aj-h">Conexão com o GitHub</h1>${Sync.store && Sync.store.id === 'demo' ? '<p class="sub">Vocês estão na demonstração.</p>' : cardConexao()}`;
   if (S.sub && TIPOS[S.sub]) return vListaRec(S.sub);
-  const c = cfg(), ym = ymHoje(), m = Calc.mes(ym), tm = LS.get('fin.tema', '') || 'auto', demo = Sync.store && Sync.store.id === 'demo';
+  const c = cfg(), ym = mesRef(), m = Calc.mes(ym), tm = LS.get('fin.tema', '') || 'auto', demo = Sync.store && Sync.store.id === 'demo';
   const nRec = t => D().recorrentes.filter(r => r.tipo === t && (recAtivo(r, ym) || r.desde > ym)).length;
   const sub = (t, s) => `${nRec(t)} que repete${nRec(t) === 1 ? '' : 'm'} · ${s}`;
   const linhaT = (t, ic, s) => mrow({ act: 'menu-sub', attrs: `data-v="${t}"`, icHtml: t === 'E' || t === 'S' ? icon(t === 'E' ? 'baixo2' : 'cima2', 19, 2.2) : icon(ic, 19, 2), cor: COR_T[t], t: TIPOS[t].varios, s: sub(t, s), v: fmtC(m.tot[t]) });
@@ -793,7 +802,7 @@ function vMenu() {
     ${linhaT('E', '', 'salários e vale')}${linhaT('S', '', 'contas e parcelas')}${linhaT('Ec', 'cofre', 'reserva e metas')}
     ${mrow({ act: 'saldo-ini', ic: 'carteira', cor: '#5A6472', t: 'Saldo inicial', s: `o que tinham na conta no início de ${curto(c.inicio)}`, v: fmtC(c.saldoInicial) })}</div>
   <div class="grupo">Diário</div><div class="aj-lista">
-    ${mrow({ act: 'diario-cfg', ic: 'calc', cor: COR_T.D, t: 'Valor do diário', s: c.diarioFixo != null ? 'valor fixo, definido por vocês' : 'calculado sozinho todo mês', v: fmt(m.diario) })}
+    ${mrow({ act: 'diario-cfg', ic: 'calc', cor: COR_T.D, t: 'Valor do diário', s: (c.diarioFixo != null ? 'valor fixo' : 'calculado sozinho') + ' · ' + curto(ym), v: fmt(m.diario) })}
     ${mrow({ act: 'como', ic: 'info', cor: COR_T.D, t: 'Como o diário é calculado', s: 'a conta passo a passo' })}
     ${mrow({ act: 'ideal-cfg', ic: 'alvo', cor: COR_T.Ec, t: 'Ideal de economia', s: 'quanto da renda guardar', v: (c.ideal || 0) + '%' })}</div>
   <div class="grupo">Organização</div><div class="aj-lista">
@@ -808,16 +817,16 @@ function vMenu() {
   <div class="grupo">Zona de cuidado</div><div class="aj-lista">
     ${mrow({ act: 'apagar', ic: 'lixo', cor: '#C2410C', t: 'Apagar tudo e começar do zero', cls: 'neg' })}
     ${demo ? mrow({ act: 'reset-demo', ic: 'troca', cor: '#8F2A12', t: 'Recomeçar a demonstração', cls: 'neg', sem: true }) : mrow({ act: 'desconectar', ic: 'sair', cor: '#8F2A12', t: 'Desconectar este aparelho', s: 'os dados continuam no GitHub', cls: 'neg', sem: true })}</div>
-  <p class="rodape">Finanças da Casa · versão 3.2 · método do diário</p>`;
+  <p class="rodape">Finanças da Casa · versão 3.3 · método do diário</p>`;
 }
 function vListaRec(t) {
-  const ym = ymHoje(), lst = D().recorrentes.filter(r => r.tipo === t).sort((a, b) => (a.dia - b.dia) || (b.valor - a.valor));
+  const ym = mesRef(), lst = D().recorrentes.filter(r => r.tipo === t).sort((a, b) => (a.dia - b.dia) || (b.valor - a.valor));
   const ativos = lst.filter(r => recAtivo(r, ym) || r.desde > ym), fim = lst.filter(r => !(recAtivo(r, ym) || r.desde > ym));
   const linha = r => mrow({ act: 'editar-rec', attrs: `data-v="${r.id}"`, icHtml: badge(t), cor: 'transparent', t: esc(r.descricao || TIPOS[t].um),
     s: [`dia ${r.dia}`, r.parcelas ? `parcela ${Math.max(1, Math.min(r.parcelas, numParcela(r, ym)))} de ${r.parcelas}` : (r.ate ? 'até ' + curto(r.ate) : 'todo mês'), r.desde > ym ? 'começa em ' + curto(r.desde) : '', nomeTag(r.tag) ? '#' + esc(nomeTag(r.tag)) : ''].filter(Boolean).join(' · '), v: fmt(r.valor) });
   const ajuda = { E: 'Salários, pró-labores, vale-alimentação: tudo que entra todo mês.', S: 'Contas fixas e parcelas: aluguel, luz, internet, boletos e também as assinaturas e parcelas que vêm na fatura do cartão, no dia em que vencem. As compras do dia a dia no cartão entram como Diário. Não lancem o pagamento da fatura.', Ec: 'O que vão guardar todo mês: reserva, viagem, provisões. Lancem no dia em que o salário cai.' }[t];
   return `<h1 class="aj-h">${TIPOS[t].varios}</h1>
-    <div class="aj-resumo"><div><span>Neste mês</span><b>${fmt(Calc.mes(ym).tot[t])}</b></div><div><span>Que repetem</span><b>${ativos.length}</b></div></div>
+    <div class="aj-resumo"><div><span>Em ${curto(ym)}</span><b>${fmt(Calc.mes(ym).tot[t])}</b></div><div><span>Que repetem</span><b>${ativos.length}</b></div></div>
     <p class="sub" style="margin:-6px 4px 14px;line-height:1.45">${ajuda}</p>
     <div class="aj-lista">${ativos.map(linha).join('') || '<div class="vazio">Nada cadastrado ainda.</div>'}</div>
     ${fim.length ? `<div class="grupo">Já terminaram</div><div class="aj-lista">${fim.map(linha).join('')}</div>` : ''}
@@ -985,7 +994,7 @@ function abrirTag(tg) {
   });
 }
 function abrirComo() {
-  const ym = S.view === 'menu' ? ymHoje() : S.mes, m = Calc.mes(ym), t = m.tot, fixo = cfg().diarioFixo != null;
+  const ym = S.view === 'menu' ? mesRef() : S.mes, m = Calc.mes(ym), t = m.tot, fixo = cfg().diarioFixo != null;
   const P = (txt, v, cls, sn, forte) => `<div class="conta-passo ${forte ? 'forte' : ''}"><span class="sn">${sn || ''}</span><span>${txt}</span><b class="${cls || ''}">${v}</b></div>`;
   abrirSheet(`Diário de ${MESES[+ym.slice(5, 7) - 1].toLowerCase()}`, `
     <h3 style="font-size:24px;font-weight:800;letter-spacing:-.5px;margin:4px 0 6px">Como chegamos em <span style="white-space:nowrap">${fmt(m.diario)}</span></h3>
@@ -1000,21 +1009,27 @@ function abrirComo() {
     <button class="btn grande" data-fechar>Entendi</button>`);
 }
 function abrirSaldoIni() {
-  const c = cfg();
-  abrirSheet('Saldo inicial', `<p class="sub">O dinheiro que vocês tinham na conta quando começaram a usar o app. O saldo de cada mês seguinte vem do fim do mês anterior.</p>
-    <div class="campo"><label for="si-mes">Começar o controle em</label><input type="month" id="si-mes" value="${c.inicio}"></div>
-    <div class="campo"><label for="si-v">Saldo no início desse mês</label><input class="money" inputmode="numeric" id="si-v" value="${inputValor(c.saldoInicial)}" placeholder="0,00"></div>
-    <p class="dica">Somem o que têm nas contas que usam no dia a dia. Pode ser zero.</p>
+  const c = cfg(), ref = mesRef(), sug = c.inicio < ref && !Calc.itens(c.inicio).length ? ref : c.inicio;
+  abrirSheet('Saldo inicial', `<p class="sub">O dinheiro que vocês têm na conta no primeiro dia do controle. Depois disso, o saldo de cada mês vem sozinho do fim do mês anterior.</p>
+    <div class="campo"><label for="si-mes">Começar o controle em</label><input type="month" id="si-mes" value="${sug}"></div>
+    <div class="campo"><label for="si-v">Saldo no primeiro dia desse mês</label><input class="money" inputmode="numeric" id="si-v" value="${inputValor(c.saldoInicial)}" placeholder="0,00"></div>
+    <p class="dica">Some o que têm nas contas do dia a dia e desconte a fatura que ainda vão pagar com esse dinheiro e as compras no cartão que vão vir na próxima fatura.</p>
+    <div class="aviso" id="si-res" style="background:var(--pri2);color:var(--pri-esc)"></div>
     <button class="btn grande" id="si-ok">Salvar</button>`, sh => {
-    sh.querySelector('#si-ok').onclick = () => {
-      const ym = sh.querySelector('#si-mes').value, txt = sh.querySelector('#si-v').value.trim(), v = txt ? parseValor(txt) : 0;
+    const q = x => sh.querySelector(x);
+    const atual = () => { const ym = q('#si-mes').value, v = parseValor(q('#si-v').value) || 0;
+      q('#si-res').textContent = /^\d{4}-\d{2}$/.test(ym) ? `O controle começa em 1º de ${MESES[+ym.slice(5, 7) - 1].toLowerCase()} de ${ym.slice(0, 4)} com ${fmt(v)} na conta.` : 'Escolha o mês.'; };
+    sh.addEventListener('input', atual); sh.addEventListener('change', atual); atual();
+    q('#si-ok').onclick = () => {
+      const ym = q('#si-mes').value, txt = q('#si-v').value.trim(), v = txt ? parseValor(txt) : 0;
       if (!/^\d{4}-\d{2}$/.test(ym)) return toast('Escolha o mês.'); if (isNaN(v)) return toast('Valor inválido.');
-      Sync.enfileirar([{ t: 'config.set', path: ['inicio'], v: ym }, { t: 'config.set', path: ['saldoInicial'], v }, { t: 'config.set', path: ['saldoInformado'], v: true }]); fecharSheet(); toast('Saldo inicial salvo.');
+      Sync.enfileirar([{ t: 'config.set', path: ['inicio'], v: ym }, { t: 'config.set', path: ['saldoInicial'], v }, { t: 'config.set', path: ['saldoInformado'], v: true }]);
+      fecharSheet(); S.mes = ym > S.mes ? ym : S.mes; render(); toast('Saldo inicial salvo.', `${MESES[+ym.slice(5, 7) - 1]} de ${ym.slice(0, 4)} começa com ${fmt(v)}.`);
     };
   });
 }
 function abrirDiarioCfg() {
-  const c = cfg(), m = Calc.mes(ymHoje()); let modo = c.diarioFixo != null ? 'fixo' : 'auto';
+  const c = cfg(), m = Calc.mes(mesRef()); let modo = c.diarioFixo != null ? 'fixo' : 'auto';
   abrirSheet('Valor do diário', `<div class="seg" style="margin:8px 0 4px"><button data-m="auto" class="${modo === 'auto' ? 'on' : ''}">Calcular sozinho</button><button data-m="fixo" class="${modo === 'fixo' ? 'on' : ''}">Valor fixo</button></div>
     <p class="dica" id="dc-ex"></p>
     <div class="campo" id="dc-campo"><label for="dc-v">Diário fixo</label><input class="money" inputmode="numeric" id="dc-v" value="${inputValor(c.diarioFixo != null ? c.diarioFixo : m.auto)}"></div>
@@ -1125,6 +1140,11 @@ document.addEventListener('click', e => {
   if (!el || el.disabled) { if (S.menuAberto && !e.target.closest('.menu-pop')) { S.menuAberto = false; render(); } return; }
   const f = ACT[el.dataset.act]; if (f) { e.preventDefault(); f(el, e); }
 });
+
+/* ----- sem zoom: bloqueia o gesto de pinça e o duplo toque (iPhone) ----- */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+let ultimoToque = 0;
+document.addEventListener('touchend', e => { const t = Date.now(); if (t - ultimoToque < 300 && !e.target.closest('input,select,textarea')) e.preventDefault(); ultimoToque = t; }, { passive: false });
 
 /* ----- início ----- */
 Sync.init();
