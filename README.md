@@ -64,6 +64,12 @@ Para instalar como aplicativo:
 - O token fica salvo apenas no navegador do aparelho e só é enviado para `api.github.com`.
 - Há um **modo demonstração** (dados fictícios, só no aparelho) para testar sem conectar.
 
+## Novidades da versão 2.4
+
+- Ajustes em lista agrupada (Orçamento, Cartões e contas, App, Zona de cuidado), com ícones e totais.
+- Cada opção abre a sua tela, com "‹ Ajustes" para voltar (o voltar do celular também funciona) e o botão + para adicionar.
+- Tocar num item abre o formulário de edição, com interruptores no lugar das caixinhas e Excluir.
+
 ## Novidades da versão 2.3
 
 - **Posso comprar?** (no Início e em Metas): informe o que quer comprar, o preço, como pensa pagar e se é necessidade, vontade ou impulso. O app diz se cabe, mostra os caminhos (cortar gastos, tirar das metas ou juntar e comprar à vista), a previsão do dinheiro guardado e já ajusta o planejamento ou cria a meta.

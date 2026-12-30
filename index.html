@@ -272,6 +272,37 @@ details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
 .dica{font-size:12.5px;color:var(--tx2);margin:10px 0 0;line-height:1.4}
 code{background:var(--pri2);padding:1px 5px;border-radius:5px;font-size:12.5px}
 
+
+/* 2.4 ajustes */
+.aj-perfil{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:16px;margin-bottom:22px;cursor:pointer;box-shadow:var(--sombra)}
+.aj-perfil .av{display:flex;flex:none} .aj-perfil .av span{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff;border:3px solid var(--card)} .aj-perfil .av span+span{margin-left:-12px}
+.aj-lista{background:var(--card);border-radius:20px;overflow:hidden;margin-bottom:22px;box-shadow:var(--sombra)}
+.aj-row{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;padding:13px 16px;position:relative;cursor:pointer;color:var(--tx)}
+.aj-row+.aj-row:before,.aj-seg+.aj-row:before{content:"";position:absolute;left:66px;right:0;top:0;border-top:1px solid var(--linha)}
+.aj-row.estatico{cursor:default} .aj-row:active:not(.estatico){background:var(--bg)}
+.aj-ti{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.aj-ti svg{stroke:#fff} .aj-ti span{font-size:18px}
+.aj-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px} .aj-t b{font-size:15px;font-weight:600} .aj-t small{font-size:13px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aj-v{font-size:14px;font-weight:600;color:var(--tx3);white-space:nowrap} .aj-ch{color:var(--tx2);opacity:.7;display:flex;flex:none}
+.aj-row.neg b{color:var(--neg)}
+.aj-seg{padding:0 16px 14px 66px}
+.aj-resumo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px} .aj-resumo div{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--sombra)} .aj-resumo span{font-size:12.5px;color:var(--tx2)} .aj-resumo b{font-size:19px;font-weight:800}
+.aj-lista .vazio{padding:18px}
+.tit-sub{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0;flex:1} .tit-sub .voltar{padding:0 0 2px;font-size:14.5px}
+.icon-btn.pri{background:var(--pri);color:var(--pri-tx)}
+.ed-row.aj-form{border:0;padding:0;margin:0;display:block;border-radius:0}
+.ed-row.aj-form input,.ed-row.aj-form select{padding:12px 13px}
+.ed-row.aj-form label.sw{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;font-size:15px;font-weight:600;color:var(--tx);padding:13px 14px;flex:none}
+.ed-row.aj-form label.sw small{font-weight:400}
+.tit-sub .voltar{font-size:16px;padding:6px 0}
+.aj-h{font-size:26px;font-weight:800;letter-spacing:-.5px;margin:2px 4px 14px}
+.aj-campos{display:grid;grid-template-columns:1fr 1fr;gap:0 10px} .aj-campos .campo{margin-bottom:12px} .aj-campos .larga{grid-column:1/-1}
+.aj-sw{background:var(--bg);border-radius:16px;overflow:hidden;margin:2px 0 12px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;font-size:15px;cursor:pointer} .sw+.sw{border-top:1px solid var(--linha)} .sw small{display:block;font-size:12.5px;color:var(--tx2);margin-top:1px}
+.tgl{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:99px;background:#C9CED6;position:relative;flex:none;margin:0;cursor:pointer;transition:background .15s}
+.tgl:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
+.tgl:checked{background:var(--pri)} .tgl:checked:after{left:23px}
+.btn-texto{all:unset;box-sizing:border-box;width:100%;display:block;text-align:center;font-weight:700;font-size:15px;padding:14px;cursor:pointer} .btn-texto.neg{color:var(--neg)}
 /* 2.3 */
 .ola{min-width:0;flex:1} .ola b{font-size:15px;font-weight:700;letter-spacing:-.2px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:440px){.sync.ok .st{display:none} .sync.ok{padding:12px}}
@@ -812,6 +843,7 @@ const NOMES_TELA = { inicio: 'Início', extrato: 'Extrato', planejar: 'Planejar'
    as abas de baixo limpam a pilha. O botão voltar do celular também funciona. */
 function navegar(view, filtro, pelaAba) {
   if (pelaAba) S.pilha = [];
+  if (view === 'ajustes' || pelaAba) S.ajSub = null;
   else if (view !== S.view || filtro !== S.filtroCat) {
     S.pilha.push({ view: S.view, filtroCat: S.filtroCat, y: window.scrollY });
     try { history.pushState({ fin: S.pilha.length }, ''); } catch (e) {}
@@ -821,11 +853,21 @@ function navegar(view, filtro, pelaAba) {
 }
 function voltarTela() {
   const a = S.pilha.pop(); if (!a) return;
-  S.view = a.view; S.filtroCat = a.filtroCat; render(); window.scrollTo(0, a.y || 0);
+  S.view = a.view; S.filtroCat = a.filtroCat; S.ajSub = a.ajSub || null; render(); window.scrollTo(0, a.y || 0);
 }
+function abrirAjSub(v) { S.pilha.push({ view: 'ajustes', filtroCat: null, ajSub: S.ajSub, y: window.scrollY }); try { history.pushState({ fin: S.pilha.length }, ''); } catch (e) {} S.ajSub = v; window.scrollTo(0, 0); render(); }
 window.addEventListener('popstate', () => { if ($('#sheet') && !$('#sheet').hidden) { fecharSheet(); return; } if (S.pilha.length) voltarTela(); });
 /* Ícones (traço) usados no app */
 const IC = {
+  tag: '<path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+  recibo: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/>',
+  download: '<path d="M12 15V3M7 10l5 5 5-5"/><path d="M5 21h14a2 2 0 0 0 2-2v-4M3 15v4a2 2 0 0 0 2 2"/>',
+  lixo: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  nuvem: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+  sair: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  wifi: '<path d="M12 20h.01M2 8.82a15 15 0 0 1 20 0M5 12.86a10 10 0 0 1 14 0M8.5 16.43a5 5 0 0 1 7 0"/>',
+  saude: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 9v4M10 11h4"/>',
+  musica: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   lua: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   ampulheta: '<path d="M5 22h14M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
   tesoura: '<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
@@ -903,9 +945,11 @@ function renderTopo() {
   let tit;
   if (!temDados || !cfg()) tit = `<h1>Finanças da Casa</h1>`;
   else if (S.view === 'inicio') tit = `<div class="ola"><b>${saudacao()}, ${esc(listaNomes(cfg().pessoas))}</b></div>`;
+  else if (S.view === 'ajustes' && S.ajSub) tit = `<div class="tit-sub"><button class="voltar" data-act="aj-voltar">${icon('esq', 18, 2.4)}Ajustes</button></div>`;
   else tit = `<h1>${esc(NOMES_TELA[S.view] || '')}</h1>`;
   let h = `<div class="topo1">${tit}<div class="topo-dir">${demo ? '<span class="demo-tag">Demonstração</span>' : ''}`;
   if (Sync.store) h += `<button class="sync ${Sync.estado === 'ok' ? 'ok' : ''}" data-act="forcar-sync" title="${esc(ESTADOS[Sync.estado] + (Sync.msg ? ' · ' + Sync.msg : ''))}" aria-label="${esc(ESTADOS[Sync.estado])}"><span class="dot ${Sync.estado}"></span><span class="st">${ESTADOS[Sync.estado]}${Sync.pend.length ? ` (${Sync.pend.length})` : ''}</span></button>`;
+  if (S.view === 'ajustes' && S.ajSub && S.ajSub !== 'conexao' && temDados) h += `<button class="icon-btn pri" data-act="aj-item" data-k="${S.ajSub}" aria-label="Adicionar">${icon('mais', 22, 2.4)}</button>`;
   h += `<button class="icon-btn" data-act="tema" aria-label="${temaEscuro() ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'}" title="${temaEscuro() ? 'Modo claro' : 'Modo escuro'}">${icon(temaEscuro() ? 'sol' : 'lua', 20)}</button>`;
   if (temDados && S.view !== 'ajustes') h += `<button class="icon-btn" data-act="ajustes" aria-label="Ajustes">${icon('engrenagem', 20)}</button>`;
   h += `</div></div>`;
@@ -932,7 +976,7 @@ function render(opt) {
   opt = opt || {};
   if (opt.bg) { // atualização vinda da sincronização: não atrapalha quem está digitando
     const a = document.activeElement;
-    if (S.view === 'ajustes' || (a && ['INPUT', 'SELECT', 'TEXTAREA'].includes(a.tagName) && $('#main').contains(a))) { S.renderPendente = true; renderTopo(); return; }
+    if ((S.view === 'ajustes' && (S.ajSub === 'conexao' || !cfg())) || (a && ['INPUT', 'SELECT', 'TEXTAREA'].includes(a.tagName) && $('#main').contains(a))) { S.renderPendente = true; renderTopo(); return; }
   }
   S.renderPendente = false;
   if (D() && !S.ciclo) S.ciclo = cicloDaData(hojeISO());
@@ -950,7 +994,7 @@ function render(opt) {
   if (!eu() || !cfg().pessoas.includes(eu())) { m.innerHTML = vQuemSou(); return; }
   const V = { inicio: vInicio, extrato: vExtrato, planejar: vPlanejar, metas: vMetas, ajustes: vAjustes };
   const ant = S.pilha[S.pilha.length - 1];
-  m.innerHTML = (ant ? `<button class="voltar" data-act="voltar">‹ Voltar para ${NOMES_TELA[ant.view] || 'a tela anterior'}</button>` : '') + (V[S.view] || vInicio)();
+  m.innerHTML = (ant && !(S.view === 'ajustes' && ant.view === 'ajustes') ? `<button class="voltar" data-act="voltar">‹ Voltar para ${NOMES_TELA[ant.view] || 'a tela anterior'}</button>` : '') + (V[S.view] || vInicio)();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (S.renderPendente && S.view !== 'ajustes') render({ bg: true }); }, 50));
 
@@ -1474,31 +1518,135 @@ function vEditor(key) {
   return `<details class="card" data-ed="${key}"><summary>${EDS[key].t}</summary><div class="ed-lista">${cfg()[key].map(o => edLinha(key, o)).join('')}</div>
     <div style="display:flex;gap:8px"><button class="btn sec" data-act="ed-add">+ Adicionar</button><button class="btn" data-act="ed-salvar">Salvar</button></div></details>`;
 }
+/* ----- ajustes: lista agrupada; cada opção abre a sua tela, e cada item, um formulário ----- */
+const AJ_TIT = { rendas: 'Rendas', fixas: 'Contas fixas', categorias: 'Categorias', fundos: 'Metas', formas: 'Formas de pagamento', conexao: 'Conexão com o GitHub' };
+const AJ_CORES = ['#0B7A5C', '#2F6FB5', '#C26A0A', '#7A5AF8', '#D94F70', '#4B5563', '#1D9BB5', '#B5562F'];
+const AJ_BOOL = { essencial: ['Essencial', 'O consultor nunca sugere cortar daqui'], opcional: ['Assinatura dispensável', 'O consultor pode sugerir cancelar'], protegida: ['Protegida', 'O simulador não tira dinheiro daqui'] };
+function ajCor(id) { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AJ_CORES[h % AJ_CORES.length]; }
+function ajIconeFixa(f) { const n = semAcento(f.nome);
+  return /luz|cemig|energia/.test(n) ? 'raio' : /internet|wifi|fibra|celular|linha|telefone/.test(n) ? 'wifi' : /condom|aluguel|iptu|casa/.test(n) ? 'casa' : /carro|financ|ipva|seguro auto/.test(n) ? 'transporte'
+    : /saude|plano|unimed|odonto/.test(n) ? 'saude' : /spotify|musica|deezer|netflix|iptv|tv|disney|hbo|apple|meli|prime/.test(n) ? 'musica' : /icloud|google|drive|nuvem|claude/.test(n) ? 'nuvem' : /academia|cabelo|petlove|pet/.test(n) ? 'coracao' : 'recibo'; }
+function ajLinha(o) { // {act, attrs, ic, icHtml, cor, t, s, v, cls, sem}
+  return `<button type="button" class="aj-row ${o.cls || ''}" data-act="${o.act}" ${o.attrs || ''}><span class="aj-ti" style="background:${o.cor}">${o.icHtml || icon(o.ic, 19, 2)}</span>
+    <span class="aj-t"><b>${o.t}</b>${o.s ? `<small>${o.s}</small>` : ''}</span>${o.v ? `<span class="aj-v">${o.v}</span>` : ''}${o.sem ? '' : `<span class="aj-ch">${icon('dir', 18, 2.2)}</span>`}</button>`;
+}
+function ajIniciais(p) { return esc((p || '?').trim().charAt(0).toUpperCase()); }
 function vAjustes() {
   const c = cfg(), demo = Sync.store && Sync.store.id === 'demo';
-  let h = '';
-  if (c) {
-    h += `<section class="card"><h3>Quem está usando este aparelho</h3><div class="chips">${c.pessoas.map(p => `<button class="chip ${eu() === p ? 'on' : ''}" data-act="sou" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div></section>`;
-    h += `<details class="card" data-geral><summary>Geral (pessoas e ciclo da fatura)</summary>
-      <div class="campo"><label>Pessoas (separadas por vírgula)</label><input type="text" id="g-pessoas" value="${esc(c.pessoas.join(', '))}"></div>
-      <div style="display:flex;gap:10px"><div class="campo" style="flex:1"><label>Dia do fechamento da fatura</label><input type="number" id="g-fech" value="${c.cartao.fechamento}"></div>
-      <div class="campo" style="flex:1"><label>Dia do vencimento</label><input type="number" id="g-venc" value="${c.cartao.vencimento}"></div></div>
-      <p class="dica">O ciclo do orçamento vai do dia seguinte ao fechamento até o fechamento do mês seguinte.</p>
-      <button class="btn" data-act="geral-salvar">Salvar</button></details>`;
-    h += ['categorias', 'fixas', 'rendas', 'fundos', 'formas'].map(vEditor).join('');
-    { const t = LS.get('fin.tema', '') || 'auto';
-      h += `<section class="card"><h3>Aparência</h3><div class="seg">${[['auto', 'Igual ao celular'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([v, n]) => `<button class="${t === v ? 'on' : ''}" data-act="tema-modo" data-v="${v}">${n}</button>`).join('')}</div><p class="dica">Também dá para trocar pelo botão de sol e lua, no topo. Vale só para este aparelho.</p></section>`; }
-    h += `<section class="card"><h3>Importar</h3><button class="btn sec" data-act="importar">${icon('upload', 18, 2)}Importar fatura ou extrato (CSV ou OFX)</button><p class="dica">Para a primeira carga do app. O arquivo é só lido, não fica guardado. O app reconhece as categorias pelo nome da loja e pergunta só o que não souber.</p></section>`;
-    h += `<section class="card"><h3>Exportar</h3><button class="btn sec" data-act="csv">Baixar lançamentos (CSV para Excel)</button><button class="btn sec" data-act="backup">Baixar cópia completa (JSON)</button></section>`;
-    h += `<section class="card"><h3>Apagar dados</h3>
-      <button class="btn perigo" data-act="apagar-mes">Apagar os dados de um mês</button>
-      <button class="btn perigo" data-act="apagar-tudo">Apagar tudo e começar do zero</button>
-      <p class="dica">Vale para os dois aparelhos. O GitHub guarda o histórico do arquivo, então dá para recuperar se apagar sem querer.</p></section>`;
+  if (S.ajSub === 'conexao' || !c) return (c ? '<h1 class="aj-h">Conexão com o GitHub</h1>' : '<p class="sub" style="margin:0 4px 12px">Conecte o app ao repositório de dados.</p>') + (demo ? '' : cardConexao());
+  if (S.ajSub && AJ_TIT[S.ajSub]) return vAjLista(S.ajSub);
+  const atual = cicloDaData(hojeISO()), pb = planoBase(atual), cartoes = c.formas.filter(f => f.cartao).length, t = LS.get('fin.tema', '') || 'auto';
+  let h = `<button type="button" class="aj-perfil" data-act="aj-pessoas"><span class="av">${c.pessoas.slice(0, 3).map((p, i) => `<span style="background:${['#0B7A5C', '#2F6FB5', '#C26A0A'][i]}">${ajIniciais(p)}</span>`).join('')}</span>
+    <span class="aj-t"><b>${esc(listaNomes(c.pessoas))}</b><small>${eu() ? `Este aparelho é ${c.pessoas.indexOf(eu()) === 1 ? 'da' : 'do'} ${esc(eu())}` : 'Escolham quem usa este aparelho'}</small></span><span class="aj-ch">${icon('dir', 18, 2.2)}</span></button>`;
+  h += `<div class="grupo">Orçamento</div><div class="aj-lista">
+    ${ajLinha({ act: 'aj-abrir', attrs: 'data-v="rendas"', ic: 'carteira', cor: '#0B7A5C', t: 'Rendas', s: `${c.rendas.length} entrada${c.rendas.length === 1 ? '' : 's'} por mês`, v: fmtCurto(somaObj(pb.rendas)) })}
+    ${ajLinha({ act: 'aj-abrir', attrs: 'data-v="fixas"', ic: 'recibo', cor: '#C26A0A', t: 'Contas fixas', s: `${c.fixas.length} conta${c.fixas.length === 1 ? '' : 's'} · ${c.fixas.filter(f => f.cartao).length} no cartão`, v: fmtCurto(somaObj(pb.fixas)) })}
+    ${ajLinha({ act: 'aj-abrir', attrs: 'data-v="categorias"', ic: 'tag', cor: '#7A5AF8', t: 'Categorias', s: `${c.categorias.length} categoria${c.categorias.length === 1 ? '' : 's'}`, v: fmtCurto(somaObj(pb.limites)) })}
+    ${ajLinha({ act: 'aj-abrir', attrs: 'data-v="fundos"', ic: 'alvo', cor: '#2F6FB5', t: 'Metas', s: `${c.fundos.length} caixinha${c.fundos.length === 1 ? '' : 's'}`, v: fmtCurto(somaObj(pb.aportes)) })}</div>`;
+  h += `<div class="grupo">Cartões e contas</div><div class="aj-lista">
+    ${ajLinha({ act: 'aj-abrir', attrs: 'data-v="formas"', ic: 'cartao', cor: '#3F4955', t: 'Formas de pagamento', s: `${cartoes} cart${cartoes === 1 ? 'ão' : 'ões'}${c.formas.length > cartoes ? ` e mais ${c.formas.length - cartoes}` : ''}` })}
+    ${ajLinha({ act: 'aj-ciclo', ic: 'calendario', cor: '#D94F70', t: 'Ciclo da fatura', s: `Fecha dia ${c.cartao.fechamento} · vence dia ${c.cartao.vencimento}` })}</div>`;
+  h += `<div class="grupo">App</div><div class="aj-lista">
+    <div class="aj-row estatico"><span class="aj-ti" style="background:#5A6472">${icon(temaEscuro() ? 'lua' : 'sol', 19, 2)}</span><span class="aj-t"><b>Aparência</b></span></div>
+    <div class="aj-seg"><div class="seg">${[['auto', 'Celular'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([v, n]) => `<button class="${t === v ? 'on' : ''}" data-act="tema-modo" data-v="${v}">${n}</button>`).join('')}</div></div>
+    ${ajLinha({ act: 'importar', ic: 'upload', cor: '#0B7A5C', t: 'Importar fatura', s: 'CSV ou OFX, sem guardar o arquivo' })}
+    ${ajLinha({ act: 'aj-exportar', ic: 'download', cor: '#2F6FB5', t: 'Exportar', s: 'Planilha (CSV) ou cópia completa' })}
+    ${demo ? ajLinha({ act: 'sair-demo', ic: 'nuvem', cor: '#4B5563', t: 'Sair da demonstração', s: 'Conectar ao GitHub' }) + ajLinha({ act: 'reset-demo', ic: 'troca', cor: '#4B5563', t: 'Recomeçar a demonstração', s: 'Os dados fictícios voltam ao início' })
+      : ajLinha({ act: 'aj-abrir', attrs: 'data-v="conexao"', ic: 'nuvem', cor: '#4B5563', t: 'Conexão com o GitHub', s: esc(Sync.store ? `${Sync.store.owner || ''}/${Sync.store.repo || ''}` : 'não conectado') })}</div>`;
+  h += `<div class="grupo">Zona de cuidado</div><div class="aj-lista">
+    ${ajLinha({ act: 'apagar-mes', ic: 'lixo', cor: '#C2410C', t: 'Apagar os dados de um mês', cls: 'neg' })}
+    ${ajLinha({ act: 'apagar-tudo', ic: 'lixo', cor: '#C2410C', t: 'Apagar tudo e começar do zero', cls: 'neg' })}
+    ${demo ? '' : ajLinha({ act: 'desconectar', ic: 'sair', cor: '#8F2A12', t: 'Desconectar este aparelho', s: 'Os dados continuam no GitHub', cls: 'neg', sem: true })}</div>`;
+  return h + `<p class="dica" style="text-align:center">Finanças da Casa · versão 2.4</p>`;
+}
+function ajItens(key) { // linhas de uma lista, já agrupadas
+  const c = cfg(), atual = cicloDaData(hojeISO()), pb = planoBase(atual), padrao = (c.formas.find(f => f.cartao) || {}).id;
+  const L = (o, x) => ajLinha(Object.assign({ act: 'aj-item', attrs: `data-k="${key}" data-id="${esc(x.id)}"` }, o));
+  if (key === 'rendas') return [['', c.rendas.map(r => L({ ic: 'carteira', cor: ajCor(r.id), t: esc(r.nome), s: `${esc(r.pessoa || '')}${r.pessoa ? ' · ' : ''}dia ${r.dia || 1}`, v: fmt(r.valor || 0) }, r))]];
+  if (key === 'fixas') {
+    const linha = f => f.auto ? ajLinha({ act: 'parceladas', ic: 'calendario', cor: '#5A6472', t: esc(f.nome), s: 'calculada pelas compras parceladas', v: fmt(pb.fixas[f.id] || 0) })
+      : L({ ic: ajIconeFixa(f), cor: ajCor(f.id), t: esc(f.nome), s: [f.cartao ? esc(nomeForma(f.forma || padrao)) : '', `dia ${f.dia || 1}`, f.parcelaTotal ? `parcela ${numParcelaFixa(f, atual)}/${f.parcelaTotal}` : '', f.opcional ? 'dispensável' : ''].filter(Boolean).join(' · '), v: fmt(f.valor || 0) }, f);
+    const ord = a => a.slice().sort((x, y) => (x.dia || 1) - (y.dia || 1) || (y.valor || 0) - (x.valor || 0));
+    const conta = ord(c.fixas.filter(f => !f.cartao && !f.auto)), cart = ord(c.fixas.filter(f => f.cartao || f.auto));
+    return [[`Saem da conta · ${conta.length}`, conta.map(linha)], [`No cartão · ${cart.length}`, cart.map(linha)]].filter(g => g[1].length);
   }
-  if (demo) h += `<section class="card"><h3>Modo demonstração</h3><p class="sub">Os dados são fictícios e ficam só neste aparelho.</p><button class="btn" data-act="sair-demo">Sair da demonstração e conectar ao GitHub</button><button class="btn sec" data-act="reset-demo">Recomeçar a demonstração</button></section>`;
-  else h += cardConexao() + `<section class="card"><button class="btn perigo" data-act="desconectar">Desconectar este aparelho</button><p class="dica">Remove o token deste aparelho. Os dados continuam no GitHub.</p></section>`;
-  h += `<p class="dica" style="text-align:center">Finanças da Casa · versão 2.3.1</p>`;
-  return h;
+  if (key === 'categorias') { const L2 = k => L({ icHtml: iconeCatHtml(k.id, 19), cor: ajCor(k.id), t: esc(k.nome), s: k.essencial ? 'essencial' : '', v: fmt(k.limite || 0) }, k);
+    return [['Essenciais', c.categorias.filter(k => k.essencial).map(L2)], ['Outras', c.categorias.filter(k => !k.essencial).map(L2)]].filter(g => g[1].length); }
+  if (key === 'fundos') return [['', c.fundos.map(f => L({ ic: 'alvo', cor: ajCor(f.id), t: esc(f.nome) + (f.protegida ? ' <span class="tag cinza">protegida</span>' : ''), s: [`${fmt(f.aporte || 0)} por mês`, f.prazo ? 'prazo ' + curtoCiclo(f.prazo) : ''].filter(Boolean).join(' · '), v: f.meta ? fmt(f.meta) : '' }, f))]];
+  if (key === 'formas') return [['', c.formas.map(f => L({ ic: f.cartao ? 'cartao' : 'carteira', cor: f.cartao ? '#3F4955' : ajCor(f.id), t: esc(f.nome), s: f.cartao ? 'cartão de crédito' : f.saldoDe ? 'vale (saldo controlado pelo app)' : '' }, f))]];
+  return [];
+}
+function vAjLista(key) {
+  const c = cfg(), atual = cicloDaData(hojeISO()), pb = planoBase(atual);
+  const R = { rendas: [['Por mês', fmt(somaObj(pb.rendas))], ['Entradas', String(c.rendas.length)]], fixas: [['Por mês', fmt(somaObj(pb.fixas))], ['No cartão', `${c.fixas.filter(f => f.cartao || f.auto).length} de ${c.fixas.length}`]],
+    categorias: [['Limites por ciclo', fmt(somaObj(pb.limites))], ['Essenciais', `${c.categorias.filter(k => k.essencial).length} de ${c.categorias.length}`]],
+    fundos: [['Guardado', fmt(soma(c.fundos.map(saldoFundo)))], ['Por mês', fmt(somaObj(pb.aportes))]], formas: [['Cartões', String(c.formas.filter(f => f.cartao).length)], ['Outras', String(c.formas.filter(f => !f.cartao).length)]] }[key];
+  const grupos = ajItens(key);
+  return `<h1 class="aj-h">${AJ_TIT[key]}</h1><div class="aj-resumo">${R.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+    ${grupos.map(([t, ls]) => `${t ? `<div class="grupo">${t}</div>` : ''}<div class="aj-lista">${ls.join('')}</div>`).join('') || '<div class="aj-lista"><div class="vazio">Nada cadastrado ainda.</div></div>'}
+    <button class="btn sec" data-act="aj-item" data-k="${key}">${icon('mais', 18, 2.4)}Adicionar ${{ rendas: 'renda', fixas: 'conta fixa', categorias: 'categoria', fundos: 'meta', formas: 'forma de pagamento' }[key]}</button>`;
+}
+function abrirAjItem(key, id) {
+  const c = cfg(), novo = !id, o = novo ? EDS[key].novo() : clone(c[key].find(x => x.id === id) || {}); if (!novo && !o.id) return;
+  const ymA = cicloDaData(hojeISO());
+  const campos = EDS[key].f.filter(([, , tp]) => tp !== 'bool').sort((x, y) => (y[0] === 'nome') - (x[0] === 'nome')), bools = EDS[key].f.filter(([, , tp]) => tp === 'bool');
+  const rot = { parcAtual: 'Parcela atual', parcelaTotal: 'Total de parcelas', dia: 'Vence todo dia', limite: 'Limite por ciclo', meta: 'Valor da meta', aporte: 'Aporte por mês', saldoInicial: 'Já guardado', icone: 'Ícone', pessoa: 'De quem' };
+  if (key === 'rendas') rot.dia = 'Cai todo dia';
+  const campo = ([k, r, tp]) => { let v = o[k]; if (k === 'parcAtual') v = o.parcelaTotal ? numParcelaFixa(o, ymA) : '';
+    const lb = rot[k] || r, larga = tp === 'txt' && k !== 'icone' || tp === 'cartao' || tp === 'mes';
+    const inp = tp === 'val' ? `<input class="money" inputmode="decimal" data-f="${k}" value="${inputValor(v)}">`
+      : tp === 'int' ? `<input type="number" inputmode="numeric" data-f="${k}" value="${v == null ? '' : esc(v)}">`
+      : tp === 'mes' ? `<input type="month" data-f="${k}" value="${esc(v || '')}">`
+      : tp === 'cartao' ? `<select data-f="${k}">${c.formas.filter(f => f.cartao).map((f, i) => `<option value="${esc(f.id)}" ${(v || (i === 0 ? f.id : '')) === f.id ? 'selected' : ''}>${esc(f.nome)}</option>`).join('')}</select>`
+      : `<input type="text" data-f="${k}" value="${esc(v == null ? '' : v)}">`;
+    return `<div class="campo ${larga ? 'larga' : ''} ${tp === 'cartao' ? 'so-cartao' : ''}"><label>${esc(lb)}</label>${inp}</div>`; };
+  const boolRot = (k, r) => key === 'fixas' && k === 'cartao' ? ['Cobrada no cartão', 'Entra na fatura em vez de sair da conta'] : key === 'formas' && k === 'cartao' ? ['É cartão de crédito', 'Os gastos entram na fatura do ciclo'] : AJ_BOOL[k] || [r, ''];
+  const corpo = `<div class="ed-row aj-form" data-id="${esc(o.id)}"><div class="aj-campos">${campos.map(campo).join('')}</div>
+    ${bools.length ? `<div class="aj-sw">${bools.map(([k, r]) => { const [t, s] = boolRot(k, r); return `<label class="sw"><span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span><input type="checkbox" class="tgl" data-f="${k}" ${o[k] ? 'checked' : ''}></label>`; }).join('')}</div>` : ''}</div>
+    ${key === 'fixas' ? '<p class="dica" id="aj-parc"></p>' : ''}
+    <button class="btn grande" id="aj-salvar">${novo ? 'Adicionar' : 'Salvar'}</button>${novo ? '' : '<button class="btn-texto neg" id="aj-excluir">Excluir</button>'}`;
+  const nomeTipo = { rendas: 'renda', fixas: 'conta fixa', categorias: 'categoria', fundos: 'meta', formas: 'forma de pagamento' }[key];
+  abrirSheet(`${novo ? 'Nova' : 'Editar'} ${nomeTipo}`, corpo, sh => {
+    const q = s => sh.querySelector(s);
+    const atualiza = () => { const ct = q('[data-f="cartao"]'), sc = q('.so-cartao'); if (sc) sc.style.display = ct && ct.checked ? '' : 'none';
+      const pt = q('[data-f="parcelaTotal"]'), pa = q('[data-f="parcAtual"]'), d = q('#aj-parc');
+      if (d && pt && pa) { const t = +pt.value, a = +pa.value || 1; d.textContent = t > 0 ? `Parcela ${a} de ${t} · termina em ${curtoCiclo(ymAdd(ymA, t - a))}` : 'Deixe o total de parcelas vazio se a conta não tem fim.'; } };
+    sh.addEventListener('input', atualiza); sh.addEventListener('change', atualiza); atualiza();
+    if (novo) setTimeout(() => { const n = q('[data-f="nome"]'); if (n) n.focus(); }, 60);
+    q('#aj-salvar').onclick = () => {
+      const item = lerEditor(sh, key)[0]; if (!item) return toast('Informe o nome.');
+      if (novo && key === 'categorias') item.id = semAcento(item.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || item.id;
+      if (novo && c[key].some(x => x.id === item.id)) item.id = item.id + '-' + uid().slice(-4);
+      const lista = novo ? [...c[key], item] : c[key].map(x => x.id === o.id ? item : x);
+      Sync.enfileirar({ t: 'config.set', path: [key], v: lista }); fecharSheet(); toast(novo ? 'Adicionado.' : 'Salvo.');
+    };
+    if (!novo) q('#aj-excluir').onclick = () => { if (!confirm(`Excluir “${o.nome}”?`)) return; Sync.enfileirar({ t: 'config.set', path: [key], v: c[key].filter(x => x.id !== o.id) }); fecharSheet(); toast('Excluído.'); };
+  });
+}
+function abrirAjPessoas() {
+  const c = cfg();
+  abrirSheet('Pessoas', `<div class="campo"><label>Quem está usando este aparelho</label><div class="chips">${c.pessoas.map(p => `<button type="button" class="chip ${eu() === p ? 'on' : ''}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+    <p class="dica">Os lançamentos feitos aqui ficam no nome de quem estiver marcado.</p></div>
+    <div class="campo"><label for="g-pessoas">Nomes (separados por vírgula)</label><input type="text" id="g-pessoas" value="${esc(c.pessoas.join(', '))}"></div>
+    <button class="btn grande" id="aj-p-salvar">Salvar</button>`, sh => {
+    sh.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { LS.set('fin.eu', b.dataset.p); sh.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+    sh.querySelector('#aj-p-salvar').onclick = () => { const ps = sh.querySelector('#g-pessoas').value.split(',').map(s => s.trim()).filter(Boolean); if (!ps.length) return toast('Informe pelo menos um nome.');
+      Sync.enfileirar({ t: 'config.set', path: ['pessoas'], v: ps }); fecharSheet(); toast('Salvo.'); };
+  });
+}
+function abrirAjCiclo() {
+  const c = cfg();
+  abrirSheet('Ciclo da fatura', `<div class="dois"><div class="campo"><label for="g-fech">Fecha todo dia</label><input type="number" inputmode="numeric" id="g-fech" value="${c.cartao.fechamento}"></div>
+    <div class="campo"><label for="g-venc">Vence todo dia</label><input type="number" inputmode="numeric" id="g-venc" value="${c.cartao.vencimento}"></div></div>
+    <p class="dica">O ciclo do orçamento vai do dia seguinte ao fechamento até o fechamento do mês seguinte.</p><button class="btn grande" id="aj-c-salvar">Salvar</button>`, sh => {
+    sh.querySelector('#aj-c-salvar').onclick = () => { const f = parseInt(sh.querySelector('#g-fech').value, 10), v = parseInt(sh.querySelector('#g-venc').value, 10);
+      if (!(f >= 1 && f <= 31) || !(v >= 1 && v <= 31)) return toast('Use dias entre 1 e 31.');
+      Sync.enfileirar({ t: 'config.set', path: ['cartao'], v: { fechamento: f, vencimento: v } }); fecharSheet(); toast('Salvo.'); };
+  });
+}
+function abrirAjExportar() {
+  abrirSheet('Exportar', `<p class="sub">Para abrir no Excel ou guardar uma cópia de segurança.</p>
+    <button class="btn sec" data-act="csv">${icon('download', 18, 2)}Lançamentos em planilha (CSV)</button><button class="btn sec" data-act="backup">${icon('download', 18, 2)}Cópia completa (JSON)</button>`);
 }
 
 /* ---------- Posso comprar? ----------
@@ -2162,6 +2310,12 @@ const ACT = {
   pagar: el => { const id = el.dataset.id, cy = el.dataset.ciclo || S.ciclo, p = plano(cy); Sync.enfileirar({ t: 'plano.set', ciclo: cy, path: ['pagos', id], v: p.pagos[id] ? null : true }); },
   remanejar: () => abrirRemanejar(),
   ajustes: () => navegar('ajustes', null, true),
+  'aj-abrir': el => abrirAjSub(el.dataset.v),
+  'aj-voltar': () => { if (S.pilha.length && S.pilha[S.pilha.length - 1].view === 'ajustes') { try { history.back(); } catch (e) { voltarTela(); } } else { S.ajSub = null; render(); } },
+  'aj-item': el => abrirAjItem(el.dataset.k, el.dataset.id),
+  'aj-pessoas': () => abrirAjPessoas(),
+  'aj-ciclo': () => abrirAjCiclo(),
+  'aj-exportar': () => abrirAjExportar(),
   parceladas: () => abrirParceladas(),
   'contas-todas': () => { S.contasTodas = !S.contasTodas; render(); },
   'filtro-pessoa': el => { S.filtroPessoa = el.dataset.v || null; render(); },
