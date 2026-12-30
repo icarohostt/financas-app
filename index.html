@@ -226,7 +226,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const soma = arr => arr.reduce((a, b) => a + (b || 0), 0);
 const fmt = c => ((c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const fmtC = c => 'R$ ' + Math.round((c || 0) / 100).toLocaleString('pt-BR');
-const inputValor = c => c ? ((c || 0) / 100).toFixed(2).replace('.', ',') : '';
+const inputValor = c => c ? (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
 function parseValor(s) {
   s = String(s == null ? '' : s).replace(/[R$\s]/g, '');
   if (!s) return NaN;
@@ -808,7 +808,7 @@ function vMenu() {
   <div class="grupo">Zona de cuidado</div><div class="aj-lista">
     ${mrow({ act: 'apagar', ic: 'lixo', cor: '#C2410C', t: 'Apagar tudo e começar do zero', cls: 'neg' })}
     ${demo ? mrow({ act: 'reset-demo', ic: 'troca', cor: '#8F2A12', t: 'Recomeçar a demonstração', cls: 'neg', sem: true }) : mrow({ act: 'desconectar', ic: 'sair', cor: '#8F2A12', t: 'Desconectar este aparelho', s: 'os dados continuam no GitHub', cls: 'neg', sem: true })}</div>
-  <p class="rodape">Finanças da Casa · versão 3.1 · método do diário</p>`;
+  <p class="rodape">Finanças da Casa · versão 3.2 · método do diário</p>`;
 }
 function vListaRec(t) {
   const ym = ymHoje(), lst = D().recorrentes.filter(r => r.tipo === t).sort((a, b) => (a.dia - b.dia) || (b.valor - a.valor));
@@ -840,7 +840,7 @@ function abrirLanc(mov, pre) {
   const novo = !mov, tipo0 = mov ? mov.tipo : pre.tipo || 'D';
   const data0 = mov ? mov.data : pre.data || (S.mes === ymHoje() ? hojeISO() : `${S.mes}-01`);
   abrirSheet(novo ? 'Novo lançamento' : 'Editar lançamento', `
-    <div class="valor-in"><span>R$</span><input id="l-valor" class="money" inputmode="decimal" placeholder="0,00" value="${mov ? inputValor(mov.valor) : ''}" aria-label="Valor"></div>
+    <div class="valor-in"><span>R$</span><input id="l-valor" class="money" inputmode="numeric" placeholder="0,00" value="${mov ? inputValor(mov.valor) : ''}" aria-label="Valor"></div>
     <div class="fl"><span class="ic" id="l-bdg">${badge(tipo0)}</span><select id="l-tipo" aria-label="Tipo">${ORDEM.map(t => `<option value="${t}" ${t === tipo0 ? 'selected' : ''}>${TIPOS[t].um}</option>`).join('')}</select></div>
     <div class="fl"><span class="ic">${icon('lapis', 19, 2)}</span><input type="text" id="l-desc" placeholder="Descrição" value="${esc(mov ? mov.descricao || '' : '')}" aria-label="Descrição"></div>
     <div class="fl"><span class="ic">${icon('cal', 19, 2)}</span><input type="date" id="l-data" value="${data0}" aria-label="Data"></div>
@@ -888,7 +888,7 @@ function abrirRec(r, ym, pre) {
   const novo = !r, t = r ? r.tipo : pre.tipo, aj = r && ym ? D().ajustes[r.id + '|' + ym] || {} : {};
   const valor0 = r ? (aj.valor != null ? aj.valor : r.valor) : 0;
   abrirSheet(novo ? `Nova ${TIPOS[t].um.toLowerCase()} que repete` : esc(r.descricao || TIPOS[t].um), `
-    <div class="valor-in"><span>R$</span><input id="r-valor" class="money" inputmode="decimal" placeholder="0,00" value="${inputValor(valor0)}" aria-label="Valor"></div>
+    <div class="valor-in"><span>R$</span><input id="r-valor" class="money" inputmode="numeric" placeholder="0,00" value="${inputValor(valor0)}" aria-label="Valor"></div>
     <div class="fl"><span class="ic">${badge(t)}</span><span style="font-weight:700;flex:1">${TIPOS[t].um}</span></div>
     <div class="fl"><span class="ic">${icon('lapis', 19, 2)}</span><input type="text" id="r-desc" placeholder="Descrição (ex.: Aluguel)" value="${esc(r ? r.descricao || '' : '')}" aria-label="Descrição"></div>
     <div class="fl"><span class="ic">${icon('cal', 19, 2)}</span><span style="flex:1">Todo dia</span><input type="number" class="num" id="r-dia" min="1" max="31" value="${r ? r.dia : 10}" aria-label="Dia do mês"></div>
@@ -1003,7 +1003,7 @@ function abrirSaldoIni() {
   const c = cfg();
   abrirSheet('Saldo inicial', `<p class="sub">O dinheiro que vocês tinham na conta quando começaram a usar o app. O saldo de cada mês seguinte vem do fim do mês anterior.</p>
     <div class="campo"><label for="si-mes">Começar o controle em</label><input type="month" id="si-mes" value="${c.inicio}"></div>
-    <div class="campo"><label for="si-v">Saldo no início desse mês</label><input class="money" inputmode="decimal" id="si-v" value="${inputValor(c.saldoInicial)}" placeholder="0,00"></div>
+    <div class="campo"><label for="si-v">Saldo no início desse mês</label><input class="money" inputmode="numeric" id="si-v" value="${inputValor(c.saldoInicial)}" placeholder="0,00"></div>
     <p class="dica">Somem o que têm nas contas que usam no dia a dia. Pode ser zero.</p>
     <button class="btn grande" id="si-ok">Salvar</button>`, sh => {
     sh.querySelector('#si-ok').onclick = () => {
@@ -1017,7 +1017,7 @@ function abrirDiarioCfg() {
   const c = cfg(), m = Calc.mes(ymHoje()); let modo = c.diarioFixo != null ? 'fixo' : 'auto';
   abrirSheet('Valor do diário', `<div class="seg" style="margin:8px 0 4px"><button data-m="auto" class="${modo === 'auto' ? 'on' : ''}">Calcular sozinho</button><button data-m="fixo" class="${modo === 'fixo' ? 'on' : ''}">Valor fixo</button></div>
     <p class="dica" id="dc-ex"></p>
-    <div class="campo" id="dc-campo"><label for="dc-v">Diário fixo</label><input class="money" inputmode="decimal" id="dc-v" value="${inputValor(c.diarioFixo != null ? c.diarioFixo : m.auto)}"></div>
+    <div class="campo" id="dc-campo"><label for="dc-v">Diário fixo</label><input class="money" inputmode="numeric" id="dc-v" value="${inputValor(c.diarioFixo != null ? c.diarioFixo : m.auto)}"></div>
     <button class="btn grande" id="dc-ok">Salvar</button>`, sh => {
     const q = s => sh.querySelector(s);
     const atual = () => { sh.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === modo)); q('#dc-campo').hidden = modo !== 'fixo';
@@ -1113,6 +1113,13 @@ const ACT = {
   desconectar: () => { if (!confirm('Remover a conexão deste aparelho?')) return; const c = conexao() || {}; delete c.token; LS.set('fin.conexao', c); Sync.init(); S.view = 'saldos'; S.sub = null; render(); },
   'criar-arquivo': () => Sync.criarArquivo()
 };
+/* Campos de valor: os números entram da direita para a esquerda, como nos apps de banco
+   (digitar 235000 mostra 2.350,00); ponto e vírgula são colocados sozinhos. */
+document.addEventListener('input', e => {
+  const el = e.target; if (!el.classList || !el.classList.contains('money')) return;
+  const dig = el.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 12);
+  el.value = dig ? (parseInt(dig, 10) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+}, true);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled) { if (S.menuAberto && !e.target.closest('.menu-pop')) { S.menuAberto = false; render(); } return; }
