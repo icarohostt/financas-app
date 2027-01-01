@@ -1,17 +1,17 @@
-# Finanças da Casa — versão 3.1 (método do diário)
+# Finanças da Casa — versão 3.4 (método do diário)
 
 A partir da versão 3.0 o app segue o método do diário:
 
-- **Quatro tipos de lançamento**, como no app do Breno: Entradas, Saídas (contas fixas e parcelas, inclusive as que vêm na fatura do cartão), Diários (gastos do dia a dia) e Economias (o que vão guardar). O tipo Cartão da versão 3.0 foi tirado; o que estava nele virou Saída.
-- **Diário do mês** = (entradas − saídas − economias) ÷ dias do mês. Pode ser calculado sozinho ou fixado em Menu › Valor do diário.
-- **Saldos:** uma linha por dia, com o saldo previsto até o fim do mês. A cor do saldo funciona como termômetro (verde, amarelo, vermelho). O filtro troca a coluna do meio entre os quatro tipos. Toque num dia para ver e editar os lançamentos dele.
+- **Cinco tipos de lançamento**, como no app do Breno: Entradas, Saídas (contas que saem da conta), Diários (gastos do dia a dia), Economias (o que vão guardar) e Cartão (assinaturas e parcelas que vêm na fatura). O Cartão saiu na 3.1 e voltou na 3.4.
+- **Diário do mês** = (entradas − saídas − cartão − economias) ÷ dias do mês. Pode ser calculado sozinho ou fixado em Menu › Valor do diário.
+- **Saldos:** uma linha por dia, com o saldo previsto até o fim do mês. A cor do saldo funciona como termômetro (verde, amarelo, vermelho). O filtro troca a coluna do meio entre os cinco tipos. Toque num dia para ver e editar os lançamentos dele.
 - **Totais:** Performance (sobrou dinheiro), Economizado (contra o ideal, 20% por padrão), Custo de vida e Diário médio, mais as movimentações do mês.
 - **Tags:** mostram para onde foram os diários. Não têm limite próprio.
 - **Menu:** o que repete todo mês (entradas, saídas, cartão, economias), saldo inicial, diário, ideal de economia, tags, pessoas, aparência, exportação e conexão.
 
 Os dados ficam em `diario.json` no repositório de dados (o mesmo token de antes). O arquivo `financas.json` da versão 2 continua lá, sem mudanças. A versão 2 completa está no histórico do Git (commit 5c474c2).
 
-Compras do dia a dia no cartão entram como **Diário**. Assinaturas e parcelas que vêm na fatura entram como **Saída**, no dia em que vencem. Não lancem o pagamento da fatura.
+Compras do dia a dia no cartão entram como **Diário**. Assinaturas e parcelas que vêm na fatura entram como **Cartão**, no dia em que vencem. Não lancem o pagamento da fatura.
 
 O cartão **Primeiros passos** some quando houver ao menos uma entrada e uma saída que repetem e o saldo inicial estiver informado (pode ser zero). Também dá para escondê-lo antes.
 
