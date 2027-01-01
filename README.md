@@ -96,3 +96,15 @@ Para instalar como aplicativo:
 - **Metas com prazo** (Ajustes › Caixinhas): o app avisa quando uma meta atrasa e oferece como recuperar. Metas marcadas como protegidas não são usadas pelo simulador.
 - **Importar fatura ou extrato** (Extrato ou Ajustes): arquivos CSV ou OFX, lidos no próprio aparelho e descartados em seguida (o arquivo não é enviado nem guardado; só os lançamentos ficam no app). O app reconhece categorias, pergunta o que não souber, evita duplicados e lembra as respostas.
 - **Modo claro e escuro**: botão de sol e lua no topo, ao lado da engrenagem. Em Ajustes › Aparência dá para voltar a seguir o celular. Vale para cada aparelho.
+
+## Versão 4.0 — telas do app do Breno
+
+- **Cinco tipos de movimentação**: entrada, saída, diário, economia e gasto com cartão. O filtro "todas" mostra tudo junto.
+- **Previsão de diário** (Menu → previsão de diário): vocês listam os gastos do dia a dia que costumam ter (mercado, gasolina, lanche…). O total é dividido por 30 dias (ou pelos dias do mês) e vira a previsão diária. Até hoje contam os diários reais; nos dias que faltam, conta a previsão.
+- **Cartões de crédito** (Menu → cartões): cada cartão tem dia de fechamento e de vencimento. Um gasto com cartão sai do saldo **no dia do vencimento da fatura**, não no dia da compra. Compra feita depois do fechamento vai para a fatura seguinte.
+- **Check-in do dia**: toque no dia para ver os lançamentos e marcar que conferiram.
+- **Horizonte de saldos** (ícone de grade no topo): 12 meses com semáforo de cores.
+- **Totais**: performance (E − S − D − E − C − previsão), economizado, custo de vida (S + D + C + previsão) e diário médio. Tocando em cada um, aparece a visão por ano.
+- **Gestos**: tocar e segurar num dia lança naquele dia; arrastar a tabela para os lados troca o tipo mostrado.
+- **Tutorial** de 7 passos na primeira abertura (reabre em Menu → ajuda).
+
