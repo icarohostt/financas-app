@@ -780,7 +780,7 @@ function renderTopo() {
     if (!S.sub) { t.innerHTML = `<div class="topo1" style="min-height:8px">${demo ? '<span class="demo-tag" style="margin-left:auto">demonstração</span>' : ''}</div>`; return; }
     const direita = S.sub === 'previsao' ? `<button class="icon-btn nu" data-act="prev-item" aria-label="Adicionar gasto">${icon('mais', 26, 2)}</button>`
       : S.sub === 'cartoes' ? `<button class="icon-btn nu" data-act="cartao-editar" aria-label="Adicionar cartão">${icon('cartaoMais', 24, 1.9)}</button>`
-      : TIPOS[S.sub] ? `<button class="icon-btn nu" data-act="novo-rec" data-t="${S.sub}" aria-label="Adicionar">${icon('mais', 26, 2)}</button>` : '<span style="width:44px"></span>';
+      : '<span style="width:44px"></span>';
     t.innerHTML = `<div class="topo1">${btnVoltar}<h1 class="tt">${TIT_SUB[S.sub] || ''}</h1>${direita}</div>`; return;
   }
   const dHoje = +hojeISO().slice(8, 10);
@@ -993,7 +993,6 @@ function vMenu() {
   if (S.sub === 'cartoes') return vCartoes();
   if (S.sub === 'config') return vConfig();
   if (S.sub === 'ajuda') return vAjuda();
-  if (S.sub && TIPOS[S.sub]) return vListaRec(S.sub);
   const est = Sync.estado;
   return `<div class="perfil"><h2>${esc(listaNomes(c.pessoas))}</h2><span class="sub">este aparelho: ${esc(eu())}${Sync.store && Sync.store.id !== 'demo' ? ' · ' + esc(Sync.store.owner + '/' + Sync.store.repo) : ''}</span>
     <button class="pill ${est === 'ok' ? 'ok' : est === 'erro' || est === 'offline' ? 'erro' : 'esp'}" data-act="sync">${icon(est === 'ok' ? 'check' : 'nuvem', 16, 2.2)}${esc(ESTADOS[est] || est)}</button></div>
@@ -1004,7 +1003,7 @@ function vMenu() {
     ${mrow('menu-sub', 'ajuda', 'ajuda', 'data-v="ajuda"')}
     ${demo ? mrow('sair-demo', 'sair', 'sair da demonstração') : ''}
   </section>
-  <p class="rodape">versão 4.1</p>`;
+  <p class="rodape">versão 4.2</p>`;
 }
 function vPrevisao() {
   const c = cfg(), ym = mesRef(), total = soma(c.previsao.map(p => p.valor)), m = Calc.mes(ym), prev = prevDiaDe(ym);
@@ -1027,10 +1026,7 @@ function vCartoes() {
 }
 function vConfig() {
   const c = cfg(), tm = LS.get('fin.tema', '') || 'auto', demo = Sync.store && Sync.store.id === 'demo', ym = mesRef();
-  const nRec = t => D().recorrentes.filter(r => r.tipo === t && (recAtivo(r, ym) || r.desde > ym)).length;
-  const lr = t => `<button class="linha" data-act="menu-sub" data-v="${t}">${badge(t)}<span class="tx"><b>${TIPOS[t].varios}</b><small>${nRec(t)} que repete${nRec(t) === 1 ? '' : 'm'} todo mês</small></span><span class="ch">${icon('dir', 16, 2)}</span></button>`;
-  return `<div class="secao">o que repete todo mês</div><section class="lista">${lr('E')}${lr('S')}${lr('Ec')}${lr('C')}</section>
-  <div class="secao">saldo e metas</div><section class="lista">
+  return `<div class="secao">saldo e metas</div><section class="lista">
     <button class="linha" data-act="saldo-ini">${icon('carteira', 22, 1.8)}<span class="tx"><b>saldo inicial</b><small>início em ${curto(c.inicio).toLowerCase()}</small></span><span class="vv">${fmt(c.saldoInicial)}</span><span class="ch">${icon('dir', 16, 2)}</span></button>
     <button class="linha" data-act="ideal-cfg">${icon('alvo', 22, 1.8)}<span class="tx"><b>ideal de economia</b><small>aparece em totais › economizado</small></span><span class="vv">${c.ideal}%</span><span class="ch">${icon('dir', 16, 2)}</span></button></section>
   <div class="secao">organização</div><section class="lista">
@@ -1056,16 +1052,6 @@ function vAjuda() {
   return `<h2 style="font-size:24px;font-weight:800;margin:4px 4px 14px;letter-spacing:-.4px">qual movimentação usar?</h2><div class="ajuda">${AJUDA.map(([t, n, tx], i) => `${i ? '<hr>' : ''}<h3>${badge(t)} ${n}</h3><p>${tx}</p>`).join('')}</div>
     <button class="btn sec" data-act="tutorial">ver o tutorial de novo</button>`;
 }
-function vListaRec(t) {
-  const ym = mesRef(), lst = D().recorrentes.filter(r => r.tipo === t).sort((a, b) => (a.dia - b.dia) || (b.valor - a.valor));
-  const ativos = lst.filter(r => recAtivo(r, ym) || r.desde > ym), fim = lst.filter(r => !(recAtivo(r, ym) || r.desde > ym));
-  const linha = r => `<button class="linha" data-act="editar-rec" data-v="${r.id}">${badge(t)}<span class="tx"><b>${esc(r.descricao || TIPOS[t].um)}</b><small>${[`dia ${r.dia}`, r.parcelas ? `parcela ${Math.max(1, Math.min(r.parcelas, numParcela(r, ym)))} de ${r.parcelas}` : (r.ate ? 'até ' + curto(r.ate).toLowerCase() : 'todo mês'), r.desde > ym ? 'começa em ' + curto(r.desde).toLowerCase() : '', t === 'C' && cartaoPorId(r.cartao) ? esc(cartaoPorId(r.cartao).nome) : '', nomeTag(r.tag) ? esc(nomeTag(r.tag).toLowerCase()) : ''].filter(Boolean).join(' · ')}</small></span><span class="vv">${fmt(r.valor)}</span><span class="ch">${icon('dir', 16, 2)}</span></button>`;
-  return `<p class="sub" style="margin:0 4px 12px;line-height:1.45">${AJUDA.find(a => a[0] === t)[2]}</p>
-    <section class="lista">${ativos.map(linha).join('') || '<div class="vazio">Nada cadastrado ainda.</div>'}</section>
-    ${fim.length ? `<div class="secao">já terminaram</div><section class="lista">${fim.map(linha).join('')}</section>` : ''}
-    <button class="btn sec" data-act="novo-rec" data-t="${t}">${icon('mais', 18, 2.4)}adicionar</button>`;
-}
-
 /* ----- folhas ----- */
 function abrirSheet(titulo, corpo, montar, extraCab) {
   const w = $('#sheet');
@@ -1382,8 +1368,6 @@ const ACT = {
   'tag-editar': el => abrirTag(tagPorId(el.dataset.v)),
   'menu-sub': el => { if (S.view !== 'menu') { S.view = 'menu'; S.pilha = []; S.sub = null; } abrirSub(el.dataset.v); },
   voltar: () => voltar(),
-  'novo-rec': el => abrirRec(null, null, { tipo: el.dataset.t }),
-  'editar-rec': el => { const r = D().recorrentes.find(x => x.id === el.dataset.v); if (r) abrirRec(r, null); },
   'prev-item': el => abrirPrevItem(el.dataset.v),
   'cartao-editar': el => abrirCartao(el.dataset.v),
   'saldo-ini': () => abrirSaldoIni(),
